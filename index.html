@@ -4,8 +4,107 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#F7F5F0" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Помидоро" />
   <title>Помидоро для учёбы</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23F7F5F0'/%3E%3Ccircle cx='64' cy='70' r='40' fill='%23E05A47'/%3E%3Cpath d='M64 30c-6-10-18-12-24-6 10 4 16 8 20 14 4-8 12-12 24-12-6-6-14-4-20 4z' fill='%232D7D5E'/%3E%3Ccircle cx='64' cy='70' r='26' fill='none' stroke='%23FFF7F0' stroke-width='5' opacity='0.9'/%3E%3Cpath d='M64 56v16l10 6' fill='none' stroke='%23FFF7F0' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script>
+    // Generate embedded PNG app icons & Web App Manifest dynamically inside single HTML file
+    (function () {
+      try {
+        function makePngIcon(size) {
+          var c = document.createElement("canvas");
+          c.width = size;
+          c.height = size;
+          var ctx = c.getContext("2d");
+          var r = size * 0.22;
+          // Rounded background
+          ctx.fillStyle = "#F7F5F0";
+          ctx.beginPath();
+          ctx.moveTo(r, 0);
+          ctx.arcTo(size, 0, size, size, r);
+          ctx.arcTo(size, size, 0, size, r);
+          ctx.arcTo(0, size, 0, 0, r);
+          ctx.arcTo(0, 0, size, 0, r);
+          ctx.closePath();
+          ctx.fill();
+
+          // Tomato body
+          var cx = size * 0.5;
+          var cy = size * 0.56;
+          var rad = size * 0.32;
+          ctx.fillStyle = "#E05A47";
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Leaf stem
+          ctx.fillStyle = "#2D7D5E";
+          ctx.beginPath();
+          ctx.ellipse(cx - size * 0.08, cy - rad * 0.92, size * 0.11, size * 0.05, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(cx + size * 0.08, cy - rad * 0.92, size * 0.11, size * 0.05, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(cx - size * 0.02, cy - rad * 1.15, size * 0.04, size * 0.1);
+
+          // Clock dial
+          ctx.strokeStyle = "rgba(255, 248, 240, 0.92)";
+          ctx.lineWidth = size * 0.045;
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad * 0.62, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - rad * 0.34);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx + rad * 0.25, cy + rad * 0.15);
+          ctx.stroke();
+
+          return c.toDataURL("image/png");
+        }
+
+        var icon192 = makePngIcon(192);
+        var icon512 = makePngIcon(512);
+
+        var appleIcon = document.createElement("link");
+        appleIcon.rel = "apple-touch-icon";
+        appleIcon.href = icon192;
+        document.head.appendChild(appleIcon);
+
+        var pngFav = document.createElement("link");
+        pngFav.rel = "icon";
+        pngFav.type = "image/png";
+        pngFav.sizes = "192x192";
+        pngFav.href = icon192;
+        document.head.appendChild(pngFav);
+
+        var manifest = {
+          name: "Помидоро для учёбы",
+          short_name: "Помидоро",
+          description: "Детский таймер Помидоро с контролем перерыва",
+          start_url: window.location.href,
+          display: "fullscreen",
+          orientation: "portrait",
+          background_color: "#F7F5F0",
+          theme_color: "#3B6E8C",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+
+        var mLink = document.createElement("link");
+        mLink.rel = "manifest";
+        mLink.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+        document.head.appendChild(mLink);
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
       --bg: #F7F5F0;
@@ -104,7 +203,7 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: 12px 16px 24px;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -116,8 +215,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       padding: 4px 0;
+    }
+
+    .topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .theme-switcher {
@@ -128,7 +234,8 @@
       padding: 4px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      max-width: calc(100% - 52px);
+      min-width: 0;
+      overflow: hidden;
     }
 
     .theme-btn {
@@ -1195,6 +1302,35 @@
     .feedback-msg.error {
       color: var(--danger);
     }
+
+    .install-chip {
+      align-self: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .install-chip.hidden {
+      display: none;
+    }
+
+    .voice-hint {
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -1212,12 +1348,19 @@
           <span class="theme-dot" style="background:#2D7D5E"></span>Мята
         </button>
       </div>
-      <button type="button" id="btn-open-settings" class="gear-btn" aria-label="Родительские настройки" title="Родительские настройки">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.13H21a2 2 0 1 1 0 4h-.09c-.63.11-1.14.53-1.51 1.13z"></path>
-        </svg>
-      </button>
+      <div class="topbar-actions">
+        <button type="button" id="btn-fullscreen" class="gear-btn" aria-label="На весь экран" title="На весь экран">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
+        <button type="button" id="btn-open-settings" class="gear-btn" aria-label="Родительские настройки" title="Родительские настройки">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.13H21a2 2 0 1 1 0 4h-.09c-.63.11-1.14.53-1.51 1.13z"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- 1. Preparation Screen -->
@@ -1254,6 +1397,11 @@
           <span>Поставь телефон на подставку на стол</span>
         </div>
       </section>
+
+      <button type="button" id="btn-install-app" class="install-chip">
+        <span aria-hidden="true">📲</span>
+        <span>Установить как приложение</span>
+      </button>
     </main>
 
     <!-- 2. Work Screen -->
@@ -1450,7 +1598,22 @@
             <button type="button" class="seg-btn" data-gender="male">Мужской голос</button>
           </div>
         </div>
+        <div class="field">
+          <label for="set-voice-uri">Выбор голоса устройства</label>
+          <select id="set-voice-uri">
+            <option value="auto">Авто (самый естественный)</option>
+          </select>
+        </div>
+        <div id="voice-quality-hint" class="voice-hint" style="display:none;">
+          Чтобы голос звучал максимально живо без «робота», включите интернет или скачайте голосовой пакет HD в Настройках Android → Синтез речи Google.
+        </div>
         <button type="button" id="btn-test-sound" class="secondary-btn">🔊 Проверить звук</button>
+      </div>
+
+      <!-- App Install -->
+      <div class="settings-section" id="settings-install-section">
+        <div class="section-label">Ярлык и полный экран</div>
+        <button type="button" id="btn-install-settings" class="secondary-btn">📲 Добавить на экран и открыть без рамок</button>
       </div>
 
       <!-- Security -->
@@ -1487,6 +1650,26 @@
     </div>
   </div>
 
+  <!-- Install Guide Modal -->
+  <div id="install-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="install-modal-title">Установка на экран</h2>
+        <button type="button" id="btn-close-install" class="modal-close" aria-label="Закрыть">&times;</button>
+      </div>
+      <div style="font-size:15px;line-height:1.5;color:var(--text);">
+        <p style="margin-top:0;">Чтобы у приложения появился ярлык на рабочем столе телефона и оно открывалось <strong>на весь экран</strong> без адресной строки:</p>
+        <ol style="padding-left:20px;margin:10px 0;display:flex;flex-direction:column;gap:8px;">
+          <li>Нажмите <strong>⋮</strong> (три точки) в правом верхнем углу Chrome.</li>
+          <li>Выберите <strong>«Добавить на гл. экран»</strong> или <strong>«Установить приложение»</strong>.</li>
+          <li>Подтвердите добавление и запускайте таймер с нового ярлыка.</li>
+        </ol>
+        <p style="margin-bottom:0;font-size:13px;color:var(--text-muted);">Для работы камеры и установки ярлыка страница должна быть открыта по адресу <code>https://...</code> (например, на GitHub Pages).</p>
+      </div>
+      <button type="button" id="btn-ok-install" class="primary-btn" style="min-height:48px;font-size:16px;">Понятно</button>
+    </div>
+  </div>
+
   <!-- Hidden canvas for local camera pixel analysis -->
   <canvas id="analysis-canvas" width="96" height="72" style="display:none;"></canvas>
 
@@ -1507,6 +1690,7 @@
         leaveDelaySec: 5,
         soundMode: "voice", // "chime" | "alarm" | "voice"
         voiceGender: "female", // "female" | "male"
+        voiceURI: "auto",
         pin: "0000"
       };
 
@@ -1549,20 +1733,29 @@
       // Camera & Detection state
       let mediaStream = null;
       let detectIntervalId = null;
-      let blazeModel = null;
-      let blazeLoadingPromise = null;
-      let blazeFailed = false;
+      let mpFaceDetector = null;
+      let nativeFaceDetector = null;
+      let aiDetectorPromise = null;
+      let aiDetectorFailed = false;
+      let lastMpVideoTime = -1;
+      let lastMpTimestamp = 0;
       let absentSinceMs = null;
       let prevFrameLuma = null;
+      let seatedBaselineLuma = null;
+      let waitFrameCount = 0;
+      let lastMotionAtMs = 0;
       let emptyDeskSignature = null;
       let lastCamStatus = "init"; // "init" | "present" | "absent" | "occluded" | "error"
       let camDetectBusy = false;
+      let deferredInstallPrompt = null;
 
       // DOM elements
       const $ = (id) => document.getElementById(id);
 
       const els = {
         themeBtns: document.querySelectorAll("[data-theme-btn]"),
+        btnFullscreen: $("btn-fullscreen"),
+        btnInstallApp: $("btn-install-app"),
         screens: {
           prep: $("screen-prep"),
           work: $("screen-work"),
@@ -1624,7 +1817,14 @@
         setLeaveDelay: $("set-leave-delay"),
         setSoundMode: $("set-sound-mode"),
         setVoiceGender: $("set-voice-gender"),
+        setVoiceUri: $("set-voice-uri"),
+        voiceQualityHint: $("voice-quality-hint"),
         btnTestSound: $("btn-test-sound"),
+        settingsInstallSection: $("settings-install-section"),
+        btnInstallSettings: $("btn-install-settings"),
+        installModal: $("install-modal"),
+        btnCloseInstall: $("btn-close-install"),
+        btnOkInstall: $("btn-ok-install"),
         setNewPin: $("set-new-pin"),
         btnSavePin: $("btn-save-pin"),
         pinChangeMsg: $("pin-change-msg"),
@@ -1787,6 +1987,9 @@
       function loadVoices() {
         if (!("speechSynthesis" in window)) return;
         availableVoices = window.speechSynthesis.getVoices() || [];
+        if (els.settingsModal && els.settingsModal.classList.contains("open")) {
+          populateVoiceSelect();
+        }
       }
 
       if ("speechSynthesis" in window) {
@@ -1794,23 +1997,74 @@
         window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
       }
 
-      function pickRussianVoice(gender) {
+      const FEMALE_VOICE_RE = /irina|svetlana|milena|elena|katya|tatyana|anna|marina|olga|dariya|female|жен|dfc|rue|ruf|ruk/i;
+      const MALE_VOICE_RE = /pavel|dmitr|yuri|maxim|aleksandr|alexander|nikolai|ivan|artem|male|муж|rud|dfl|rum/i;
+      const NATURAL_VOICE_RE = /natural|neural|online|wavenet|chirp|google русский|network/i;
+      const ROBOTIC_VOICE_RE = /espeak|pico|flite/i;
+
+      function getRussianVoices() {
         loadVoices();
-        const ruVoices = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("ru"));
-        if (!ruVoices.length) return null;
+        return availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("ru"));
+      }
 
-        const femaleRe = /irina|svetlana|milena|elena|katya|tatyana|anna|marina|olga|female|жен|dfc|rue|ruk/i;
-        const maleRe = /pavel|dmitr|yuri|maxim|aleksandr|alexander|nikolai|ivan|male|муж|dfl|ruf|rum/i;
-        const targetRe = gender === "female" ? femaleRe : maleRe;
+      function scoreRussianVoice(v, gender) {
+        const meta = `${v.name} ${v.voiceURI}`;
+        let score = 0;
+        if (!v.localService) score += 100; // Prefer network/HD voices (much less metallic)
+        if (NATURAL_VOICE_RE.test(meta)) score += 60;
+        if (ROBOTIC_VOICE_RE.test(meta)) score -= 80;
 
-        const matched = ruVoices.find((v) => targetRe.test(`${v.name} ${v.voiceURI}`));
-        if (matched) return matched;
+        const isFemale = FEMALE_VOICE_RE.test(meta);
+        const isMale = MALE_VOICE_RE.test(meta);
+        if (gender === "female" && isFemale) score += 50;
+        if (gender === "male" && isMale) score += 50;
+        if (gender === "female" && isMale) score -= 20;
+        if (gender === "male" && isFemale) score -= 20;
+        return score;
+      }
 
-        // If system has multiple RU voices but no explicit keyword, pick deterministically
-        if (ruVoices.length >= 2) {
-          return gender === "female" ? ruVoices[0] : ruVoices[1];
+      function pickRussianVoice(gender) {
+        const ruVoices = getRussianVoices();
+        if (!ruVoices.length) return { voice: null, nativeGenderMatch: false };
+
+        if (state.settings.voiceURI && state.settings.voiceURI !== "auto") {
+          const explicit = ruVoices.find((v) => v.voiceURI === state.settings.voiceURI);
+          if (explicit) {
+            const meta = `${explicit.name} ${explicit.voiceURI}`;
+            const nativeMatch = gender === "female" ? FEMALE_VOICE_RE.test(meta) : MALE_VOICE_RE.test(meta);
+            return { voice: explicit, nativeGenderMatch: nativeMatch };
+          }
         }
-        return ruVoices[0];
+
+        const sorted = [...ruVoices].sort((a, b) => scoreRussianVoice(b, gender) - scoreRussianVoice(a, gender));
+        const best = sorted[0];
+        const meta = `${best.name} ${best.voiceURI}`;
+        const nativeMatch = gender === "female" ? FEMALE_VOICE_RE.test(meta) : MALE_VOICE_RE.test(meta);
+        return { voice: best, nativeGenderMatch: nativeMatch };
+      }
+
+      function populateVoiceSelect() {
+        if (!els.setVoiceUri) return;
+        const ruVoices = getRussianVoices();
+        const prev = state.settings.voiceURI || "auto";
+        els.setVoiceUri.innerHTML = `<option value="auto">Авто (самый естественный голос)</option>`;
+
+        let hasNatural = false;
+        ruVoices.forEach((v) => {
+          const isNet = !v.localService || NATURAL_VOICE_RE.test(`${v.name} ${v.voiceURI}`);
+          if (isNet) hasNatural = true;
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          const tag = isNet ? "живой / сеть" : "офлайн";
+          opt.textContent = `${v.name} (${tag})`;
+          els.setVoiceUri.appendChild(opt);
+        });
+
+        const hasPrev = Array.from(els.setVoiceUri.options).some((o) => o.value === prev);
+        els.setVoiceUri.value = hasPrev ? prev : "auto";
+        if (els.voiceQualityHint) {
+          els.voiceQualityHint.style.display = ruVoices.length > 0 && !hasNatural ? "block" : "none";
+        }
       }
 
       function playTone(freq, startOffset, duration, type = "sine", peakGain = 0.25) {
@@ -1824,26 +2078,32 @@
         }
         const now = audioCtx.currentTime + startOffset;
         const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
+
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
 
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2400, now);
+
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.025);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-        osc.connect(gain);
+        osc.connect(filter);
+        filter.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(now);
         osc.stop(now + duration + 0.03);
       }
 
       function playChime() {
-        // Gentle harmonic arpeggio (C5 - E5 - G5 - C6)
+        // Warm marimba-like arpeggio (C5 - E5 - G5 - C6)
         const notes = [523.25, 659.25, 783.99, 1046.5];
         notes.forEach((f, idx) => {
-          playTone(f, idx * 0.13, 0.75, "sine", 0.22);
-          playTone(f * 2, idx * 0.13, 0.45, "triangle", 0.06);
+          playTone(f, idx * 0.13, 0.8, "sine", 0.22);
+          playTone(f * 2, idx * 0.13, 0.35, "sine", 0.05);
         });
       }
 
@@ -1859,8 +2119,8 @@
       }
 
       function playSoftDing() {
-        playTone(783.99, 0, 0.55, "sine", 0.24);
-        playTone(1567.98, 0, 0.35, "sine", 0.08);
+        playTone(659.25, 0, 0.55, "sine", 0.22);
+        playTone(1318.5, 0, 0.3, "sine", 0.06);
       }
 
       function speakText(text) {
@@ -1868,10 +2128,17 @@
         try {
           const utt = new SpeechSynthesisUtterance(text);
           utt.lang = "ru-RU";
-          utt.rate = 0.95;
-          utt.pitch = state.settings.voiceGender === "female" ? 1.15 : 0.72;
-          const voice = pickRussianVoice(state.settings.voiceGender);
+          utt.rate = 0.97;
+
+          const { voice, nativeGenderMatch } = pickRussianVoice(state.settings.voiceGender);
           if (voice) utt.voice = voice;
+
+          // Keep pitch close to 1.0 when a native voice matches gender so Android TTS doesn't sound metallic
+          if (nativeGenderMatch) {
+            utt.pitch = state.settings.voiceGender === "female" ? 1.02 : 0.96;
+          } else {
+            utt.pitch = state.settings.voiceGender === "female" ? 1.08 : 0.87;
+          }
 
           if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
             window.speechSynthesis.cancel();
@@ -1940,61 +2207,83 @@
       /* =========================
        *  Camera & Local Detection
        * ========================= */
-      function ensureBlazeFaceLoading() {
-        if (blazeModel || blazeFailed || blazeLoadingPromise) return blazeLoadingPromise;
+      function ensureFaceDetectorLoading() {
+        if (mpFaceDetector || nativeFaceDetector || aiDetectorFailed || aiDetectorPromise) {
+          return aiDetectorPromise;
+        }
 
-        const loadScript = (src) =>
-          new Promise((resolve, reject) => {
-            const s = document.createElement("script");
-            s.src = src;
-            s.async = true;
-            s.crossOrigin = "anonymous";
-            const timer = setTimeout(() => reject(new Error("CDN timeout")), 7000);
-            s.onload = () => {
-              clearTimeout(timer);
-              resolve();
-            };
-            s.onerror = () => {
-              clearTimeout(timer);
-              reject(new Error("Script load error"));
-            };
-            document.head.appendChild(s);
-          });
-
-        blazeLoadingPromise = (async () => {
+        // Check Chrome's built-in Shape Detection API first
+        if ("FaceDetector" in window) {
           try {
-            if (!window.tf) {
-              await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js");
-            }
-            if (!window.blazeface) {
-              await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js");
-            }
-            if (window.blazeface) {
-              blazeModel = await window.blazeface.load();
-              updateDetectorBadge();
-              return blazeModel;
-            }
-          } catch (e) {
-            blazeFailed = true;
+            nativeFaceDetector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 2 });
             updateDetectorBadge();
+            return Promise.resolve(nativeFaceDetector);
+          } catch (e) {
+            nativeFaceDetector = null;
           }
-          return null;
+        }
+
+        aiDetectorPromise = (async () => {
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("AI detector timeout")), 8000)
+          );
+          try {
+            const mp = await Promise.race([
+              import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"),
+              timeoutPromise
+            ]);
+            const vision = await Promise.race([
+              mp.FilesetResolver.forVisionTasks(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+              ),
+              timeoutPromise
+            ]);
+            const modelUrl =
+              "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+            try {
+              mpFaceDetector = await Promise.race([
+                mp.FaceDetector.createFromOptions(vision, {
+                  baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" },
+                  runningMode: "VIDEO",
+                  minDetectionConfidence: 0.45
+                }),
+                timeoutPromise
+              ]);
+            } catch (gpuErr) {
+              // Fallback to CPU delegate on Android GPUs that reject WebGL delegate
+              mpFaceDetector = await Promise.race([
+                mp.FaceDetector.createFromOptions(vision, {
+                  baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
+                  runningMode: "VIDEO",
+                  minDetectionConfidence: 0.45
+                }),
+                timeoutPromise
+              ]);
+            }
+            updateDetectorBadge();
+            return mpFaceDetector;
+          } catch (e) {
+            aiDetectorFailed = true;
+            updateDetectorBadge();
+            return null;
+          }
         })();
 
-        return blazeLoadingPromise;
+        return aiDetectorPromise;
       }
 
-      function updateDetectorBadge() {
+      function updateDetectorBadge(liveStateText) {
         if (!els.waitDetectorBadge) return;
         if (!mediaStream) {
           els.waitDetectorBadge.textContent = "Камера не активна";
           return;
         }
-        els.waitDetectorBadge.textContent = blazeModel
-          ? "ИИ-детектор лица активен"
-          : blazeFailed
-            ? "Локальный анализ кадра"
-            : "Локальный анализ (загрузка ИИ...)";
+        const engine = (mpFaceDetector || nativeFaceDetector)
+          ? "ИИ-детектор лица"
+          : aiDetectorFailed
+            ? "Детектор движения"
+            : "Детектор движения (загрузка ИИ...)";
+        els.waitDetectorBadge.textContent = liveStateText ? `${engine} • ${liveStateText}` : engine;
       }
 
       async function startCamera(targetVideoEl) {
@@ -2013,8 +2302,12 @@
         targetVideoEl.srcObject = mediaStream;
         await targetVideoEl.play().catch(() => {});
         prevFrameLuma = null;
+        seatedBaselineLuma = null;
+        waitFrameCount = 0;
+        lastMotionAtMs = Date.now();
         emptyDeskSignature = null;
-        ensureBlazeFaceLoading();
+        lastMpVideoTime = -1;
+        ensureFaceDetectorLoading();
         updateDetectorBadge();
       }
 
@@ -2031,11 +2324,15 @@
         els.waitVideo.srcObject = null;
         els.breakVideo.srcObject = null;
         prevFrameLuma = null;
+        seatedBaselineLuma = null;
       }
 
       function analyzeCanvasFrame(videoEl) {
         if (!videoEl || videoEl.readyState < 2 || videoEl.videoWidth === 0) {
           return { ready: false };
+        }
+        if (videoEl.paused) {
+          videoEl.play().catch(() => {});
         }
         const w = els.analysisCanvas.width;
         const h = els.analysisCanvas.height;
@@ -2045,10 +2342,9 @@
         const lumaArr = new Float32Array(n);
 
         let sumLuma = 0;
-        let skinCount = 0;
         let centerPixels = 0;
-        let centerMotion = 0;
         let totalMotion = 0;
+        let diffFromSeatedCount = 0;
 
         const cxMin = Math.floor(w * 0.2);
         const cxMax = Math.floor(w * 0.8);
@@ -2059,51 +2355,33 @@
           for (let x = 0; x < w; x++) {
             const idx = y * w + x;
             const p = idx * 4;
-            const r = img[p];
-            const g = img[p + 1];
-            const b = img[p + 2];
-            const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+            const luma = 0.299 * img[p] + 0.587 * img[p + 1] + 0.114 * img[p + 2];
             lumaArr[idx] = luma;
             sumLuma += luma;
 
             const inCenter = x >= cxMin && x <= cxMax && y >= cyMin && y <= cyMax;
             if (inCenter) {
               centerPixels++;
-              // YCbCr skin-tone heuristic
-              const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-              const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-              if (luma > 40 && cb >= 77 && cb <= 129 && cr >= 132 && cr <= 175) {
-                skinCount++;
+              if (seatedBaselineLuma && Math.abs(luma - seatedBaselineLuma[idx]) > 22) {
+                diffFromSeatedCount++;
               }
             }
 
-            if (prevFrameLuma) {
-              const diff = Math.abs(luma - prevFrameLuma[idx]);
-              if (diff > 18) {
-                totalMotion++;
-                if (inCenter) centerMotion++;
-              }
+            if (prevFrameLuma && Math.abs(luma - prevFrameLuma[idx]) > 18) {
+              totalMotion++;
             }
           }
         }
 
         const meanLuma = sumLuma / n;
         let varSum = 0;
-        let edgeSum = 0;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const idx = y * w + x;
-            const d = lumaArr[idx] - meanLuma;
-            varSum += d * d;
-            if (x > 0 && y > 0 && x >= cxMin && x <= cxMax && y >= cyMin && y <= cyMax) {
-              edgeSum += Math.abs(lumaArr[idx] - lumaArr[idx - 1]) + Math.abs(lumaArr[idx] - lumaArr[idx - w]);
-            }
-          }
+        for (let i = 0; i < n; i++) {
+          const d = lumaArr[i] - meanLuma;
+          varSum += d * d;
         }
         const stdDev = Math.sqrt(varSum / n);
-        const skinRatio = centerPixels ? skinCount / centerPixels : 0;
         const motionRatio = prevFrameLuma ? totalMotion / n : 0;
-        const edgeAvg = centerPixels ? edgeSum / centerPixels : 0;
+        const diffFromSeated = (seatedBaselineLuma && centerPixels) ? diffFromSeatedCount / centerPixels : 0;
 
         // Compare against empty desk signature if captured
         let bgDiffRatio = 0;
@@ -2118,15 +2396,14 @@
         prevFrameLuma = lumaArr;
 
         // Occlusion / darkness protection
-        const isOccluded = meanLuma < 20 || stdDev < 7.5;
+        const isOccluded = meanLuma < 18 || stdDev < 6.5;
 
         return {
           ready: true,
           meanLuma,
           stdDev,
-          skinRatio,
           motionRatio,
-          edgeAvg,
+          diffFromSeated,
           bgDiffRatio,
           lumaArr,
           isOccluded
@@ -2138,32 +2415,58 @@
         if (!frame.ready) return { status: "init" };
         if (frame.isOccluded) return { status: "occluded", frame };
 
-        // Primary: BlazeFace local neural detector
-        if (blazeModel) {
-          try {
-            const preds = await blazeModel.estimateFaces(videoEl, false);
-            const hasFace = Array.isArray(preds) && preds.some((p) => {
-              const prob = Array.isArray(p.probability) ? p.probability[0] : p.probability;
-              return prob === undefined || prob >= 0.55;
-            });
-            return { status: hasFace ? "present" : "absent", frame };
-          } catch (e) {
-            // Fall through to canvas heuristic on transient error
+        if (phaseMode === "wait_leave") {
+          waitFrameCount++;
+          if (waitFrameCount === 2 && !seatedBaselineLuma) {
+            seatedBaselineLuma = new Float32Array(frame.lumaArr);
           }
         }
 
-        // Fallback: Canvas heuristic (skin + motion + background diff)
+        if (frame.motionRatio > 0.03) {
+          lastMotionAtMs = Date.now();
+        }
+
+        // Primary 1: MediaPipe FaceDetector
+        if (mpFaceDetector) {
+          try {
+            if (videoEl.currentTime !== lastMpVideoTime) {
+              lastMpVideoTime = videoEl.currentTime;
+              const ts = Math.max(lastMpTimestamp + 1, Math.round(performance.now()));
+              lastMpTimestamp = ts;
+              const result = mpFaceDetector.detectForVideo(videoEl, ts);
+              const hasFace = result && Array.isArray(result.detections) && result.detections.length > 0;
+              return { status: hasFace ? "present" : "absent", frame };
+            }
+          } catch (e) {
+            // Fall through on transient error
+          }
+        }
+
+        // Primary 2: Chrome native FaceDetector
+        if (nativeFaceDetector) {
+          try {
+            const faces = await nativeFaceDetector.detect(videoEl);
+            const hasFace = Array.isArray(faces) && faces.length > 0;
+            return { status: hasFace ? "present" : "absent", frame };
+          } catch (e) {
+            nativeFaceDetector = null;
+          }
+        }
+
+        // Fallback: Motion + background-change heuristic (immune to warm walls/wood)
         if (phaseMode === "wait_leave") {
-          const present = frame.skinRatio > 0.045 || frame.motionRatio > 0.04;
-          return { status: present ? "present" : "absent", frame };
+          if (frame.motionRatio > 0.032) {
+            return { status: "present", frame };
+          }
+          if (frame.diffFromSeated > 0.14 || (Date.now() - lastMotionAtMs) > 2000) {
+            return { status: "absent", frame };
+          }
+          return { status: "present", frame };
         } else {
-          // Break mode: compare with empty desk snapshot captured when child left
           if (!emptyDeskSignature) {
             emptyDeskSignature = new Float32Array(frame.lumaArr);
           }
-          const present =
-            frame.skinRatio > 0.05 ||
-            (frame.bgDiffRatio > 0.16 && (frame.skinRatio > 0.025 || frame.motionRatio > 0.03));
+          const present = frame.motionRatio > 0.035 || frame.bgDiffRatio > 0.20;
           return { status: present ? "present" : "absent", frame };
         }
       }
@@ -2207,11 +2510,61 @@
         els.btnStartWork.disabled = val.trim().length < 2;
       }
 
+      function isInstalledStandalone() {
+        return (
+          window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function enterFullscreen() {
+        try {
+          if (isInstalledStandalone()) return;
+          const docEl = document.documentElement;
+          const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+          if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+            Promise.resolve(req.call(docEl, { navigationUI: "hide" })).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+          } else {
+            enterFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      function updateFullscreenAndInstallUI() {
+        const standalone = isInstalledStandalone();
+        const canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+        if (els.btnFullscreen) {
+          els.btnFullscreen.style.display = (!standalone && canFs) ? "inline-flex" : "none";
+        }
+        if (els.btnInstallApp) {
+          els.btnInstallApp.classList.toggle("hidden", standalone);
+        }
+        if (els.settingsInstallSection) {
+          els.settingsInstallSection.style.display = standalone ? "none" : "flex";
+        }
+      }
+
       function startWorkSession() {
         const cleanTask = els.taskInput.value.trim();
         if (cleanTask.length < 2) return;
 
         unlockAudioAndSpeech();
+        enterFullscreen();
+
+        // Pre-warm AI face detector silently without turning on camera
+        if (state.settings.cameraEnabled) {
+          ensureFaceDetectorLoading();
+        }
 
         const durationMs = state.settings.workMinutes * 60 * 1000;
         state.phase = "work";
@@ -2297,16 +2650,19 @@
           }
           if (res.status === "occluded") {
             absentSinceMs = null;
+            updateDetectorBadge("объектив закрыт");
             setWaitBanner("occluded", "Камера закрыта! Освободи объектив", "Не закрывай камеру и не клади телефон экраном вниз");
             return;
           }
           if (res.status === "present") {
             absentSinceMs = null;
+            updateDetectorBadge("вижу тебя");
             setWaitBanner("present", "Камера видит тебя за столом", "Встань и отойди от стола, чтобы начался перерыв");
             return;
           }
 
           // Absent under normal lighting
+          updateDetectorBadge("никого нет");
           if (absentSinceMs === null) {
             absentSinceMs = Date.now();
           }
@@ -2699,6 +3055,7 @@
         els.setVoiceGender.querySelectorAll("[data-gender]").forEach((b) => {
           b.classList.toggle("active", b.getAttribute("data-gender") === s.voiceGender);
         });
+        populateVoiceSelect();
 
         renderStatsInSettings();
         els.settingsModal.classList.add("open");
@@ -2866,8 +3223,52 @@
         if (!btn) return;
         const gender = btn.getAttribute("data-gender");
         state.settings.voiceGender = gender;
+        state.settings.voiceURI = "auto";
         els.setVoiceGender.querySelectorAll("[data-gender]").forEach((b) => b.classList.toggle("active", b === btn));
+        populateVoiceSelect();
         saveState();
+      });
+
+      els.setVoiceUri.addEventListener("change", () => {
+        state.settings.voiceURI = els.setVoiceUri.value || "auto";
+        saveState();
+      });
+
+      els.btnFullscreen.addEventListener("click", toggleFullscreen);
+
+      async function triggerInstallFlow() {
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+          } catch (e) {}
+          deferredInstallPrompt = null;
+          updateFullscreenAndInstallUI();
+          return;
+        }
+        els.installModal.classList.add("open");
+      }
+
+      els.btnInstallApp.addEventListener("click", triggerInstallFlow);
+      els.btnInstallSettings.addEventListener("click", () => {
+        closeSettingsModal();
+        triggerInstallFlow();
+      });
+      els.btnCloseInstall.addEventListener("click", () => els.installModal.classList.remove("open"));
+      els.btnOkInstall.addEventListener("click", () => els.installModal.classList.remove("open"));
+      els.installModal.addEventListener("click", (e) => {
+        if (e.target === els.installModal) els.installModal.classList.remove("open");
+      });
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateFullscreenAndInstallUI();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        updateFullscreenAndInstallUI();
       });
 
       els.btnTestSound.addEventListener("click", () => {
@@ -2902,6 +3303,7 @@
       els.btnForceReset.addEventListener("click", forceResetCurrentTimer);
 
       // Boot
+      updateFullscreenAndInstallUI();
       restoreFromSavedState();
     })();
   </script>
