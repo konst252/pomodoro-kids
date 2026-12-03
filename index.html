@@ -1656,6 +1656,7 @@
       let aiDetectorFailed = false;
       let lastMpVideoTime = -1;
       let lastMpTimestamp = 0;
+      let lastMpHasFace = false;
       let absentSinceMs = null;
       let lastWaitRemindMs = 0;
       let waitRemindCount = 0;
@@ -1665,6 +1666,9 @@
       let seatedBaselineLuma = null;
       let waitFrameCount = 0;
       let lastMotionAtMs = 0;
+      let staticSinceMs = 0;
+      let sawLeaveMotion = false;
+      let presentStreak = 0;
       let emptyDeskSignature = null;
       let lastCamStatus = "init"; // "init" | "present" | "absent" | "occluded" | "error"
       let camDetectBusy = false;
@@ -2068,26 +2072,35 @@
         }
         try {
           window.speechSynthesis.cancel();
+          const ruCount = getRussianVoices().length;
           const { voice, nativeGenderMatch } = pickRussianVoice(state.settings.voiceGender);
 
-          const startUtterance = (useVoice) => {
+          const startUtterance = (useVoice, forceNeutralPitch) => {
             const utt = new SpeechSynthesisUtterance(text);
-            utt.lang = "ru-RU";
+            utt.lang = (useVoice && useVoice.lang) ? useVoice.lang : "ru-RU";
             utt.rate = 0.98;
             if (useVoice) utt.voice = useVoice;
 
-            if (state.settings.voiceURI && state.settings.voiceURI !== "auto") {
-              // Explicitly chosen voice: keep natural pitch 1.0 without distortion
+            if (forceNeutralPitch) {
+              utt.pitch = 1.0;
+            } else if (state.settings.voiceURI && state.settings.voiceURI !== "auto") {
               utt.pitch = 1.0;
             } else if (useVoice && nativeGenderMatch) {
               utt.pitch = 1.0;
             } else {
-              utt.pitch = state.settings.voiceGender === "female" ? 1.07 : 0.88;
+              utt.pitch = state.settings.voiceGender === "female" ? 1.08 : 0.78;
             }
 
             utt.onstart = () => {
               if (isTestMode) {
-                setVoiceStatus(useVoice ? `Говорит: ${useVoice.name}` : "Говорит системный голос по умолчанию", false);
+                if (useVoice) {
+                  const note = (!nativeGenderMatch && state.settings.voiceGender === "male" && ruCount <= 1)
+                    ? " (на устройстве 1 голос, тон понижен)"
+                    : "";
+                  setVoiceStatus(`Говорит: ${useVoice.name}${note}`, false);
+                } else {
+                  setVoiceStatus("Говорит системный голос по умолчанию", false);
+                }
               }
             };
             utt.onend = () => {
@@ -2096,9 +2109,9 @@
             utt.onerror = (ev) => {
               if (currentUtterance === utt) currentUtterance = null;
               if (ev && (ev.error === "canceled" || ev.error === "interrupted")) return;
-              // Automatic fallback to system default voice if selected voice failed (e.g. offline network voice)
-              if (useVoice) {
-                startUtterance(null);
+              // Retry once with default voice & neutral pitch if selected voice/pitch failed on Android
+              if (useVoice || !forceNeutralPitch) {
+                startUtterance(null, true);
               } else if (isTestMode) {
                 setVoiceStatus("Не удалось озвучить: проверьте системный синтез речи в настройках телефона", true);
               }
@@ -2112,7 +2125,7 @@
           if (isTestMode) {
             setVoiceStatus(voice ? `Запуск голоса: ${voice.name}...` : "Запуск системного голоса...", false);
           }
-          startUtterance(voice);
+          startUtterance(voice, false);
         } catch (e) {
           if (isTestMode) setVoiceStatus("Ошибка запуска синтеза речи", true);
         }
@@ -2128,25 +2141,25 @@
           playAlarm();
           return;
         }
-        // Voice + soft ding (speak synchronously to preserve Chrome user gesture & avoid blocking)
+        // Voice + soft ding (natural phrases with unambiguous Russian stress)
         playSoftDing();
         let text = "";
         if (eventType === "work_end_cam") {
-          text = "Урок закончен. Встань из-за стола, чтобы начался перерыв";
+          text = "Время вышло! Встань из-за стола, чтобы пошёл перерыв.";
         } else if (eventType === "wait_remind") {
-          text = "Не засиживайся! Время вышло, встань из-за стола";
+          text = "Пора вставать! Встань из-за стола, чтобы пошёл перерыв.";
         } else if (eventType === "wait_remind_occluded") {
-          text = "Камера закрыта. Освободи объектив и встань из-за стола";
+          text = "Камера закрыта. Открой объектив и встань из-за стола.";
         } else if (eventType === "break_start") {
-          text = "Перерыв начался. Отдохни, разомнись и попей воды";
+          text = "Время перерыва! Отдохни, разомнись и попей воды.";
         } else if (eventType === "break_warn_return") {
-          text = "Перерыв ещё не закончился! Отойди от стола и отдохни";
+          text = "Перерыв ещё не завершён! Отойди от стола и отдохни.";
         } else if (eventType === "break_warn_occluded") {
-          text = "Камера закрыта. Освободи объектив и отойди от стола";
+          text = "Камера закрыта. Открой объектив и отойди от стола.";
         } else if (eventType === "break_end") {
-          text = "Перерыв закончился. Пора возвращаться к урокам";
+          text = "Перерыв завершён! Пора возвращаться к урокам.";
         } else if (eventType === "test") {
-          text = "Проверка звука. Урок закончен, время сделать перерыв и размяться";
+          text = "Проверка звука. Время вышло, пора встать из-за стола и немного отдохнуть.";
         }
         if (text) {
           speakText(text, eventType === "test");
@@ -2222,7 +2235,7 @@
                 mp.FaceDetector.createFromOptions(vision, {
                   baseOptions: { modelAssetPath: modelUrl, delegate: "GPU" },
                   runningMode: "VIDEO",
-                  minDetectionConfidence: 0.45
+                  minDetectionConfidence: 0.55
                 }),
                 timeoutPromise
               ]);
@@ -2232,7 +2245,7 @@
                 mp.FaceDetector.createFromOptions(vision, {
                   baseOptions: { modelAssetPath: modelUrl, delegate: "CPU" },
                   runningMode: "VIDEO",
-                  minDetectionConfidence: 0.45
+                  minDetectionConfidence: 0.55
                 }),
                 timeoutPromise
               ]);
@@ -2282,8 +2295,12 @@
         seatedBaselineLuma = null;
         waitFrameCount = 0;
         lastMotionAtMs = Date.now();
+        staticSinceMs = 0;
+        sawLeaveMotion = false;
+        presentStreak = 0;
         emptyDeskSignature = null;
         lastMpVideoTime = -1;
+        lastMpHasFace = false;
         ensureFaceDetectorLoading();
         updateDetectorBadge();
       }
@@ -2387,11 +2404,21 @@
         };
       }
 
+      function hasNearDeskFace(detections, videoW) {
+        if (!Array.isArray(detections) || !detections.length) return false;
+        const minW = (videoW || 320) * 0.10;
+        return detections.some((d) => {
+          const box = d.boundingBox;
+          return !box || box.width >= minW;
+        });
+      }
+
       async function detectPresence(videoEl, phaseMode) {
         const frame = analyzeCanvasFrame(videoEl);
         if (!frame.ready) return { status: "init" };
         if (frame.isOccluded) return { status: "occluded", frame };
 
+        const now = Date.now();
         if (phaseMode === "wait_leave") {
           waitFrameCount++;
           if (waitFrameCount === 2 && !seatedBaselineLuma) {
@@ -2399,9 +2426,19 @@
           }
         }
 
-        if (frame.motionRatio > 0.03) {
-          lastMotionAtMs = Date.now();
+        if (frame.motionRatio > 0.028) {
+          lastMotionAtMs = now;
+          staticSinceMs = 0;
+          if (frame.motionRatio > 0.045) sawLeaveMotion = true;
+        } else if (frame.motionRatio < 0.013) {
+          if (!staticSinceMs) staticSinceMs = now;
+        } else {
+          staticSinceMs = 0;
         }
+        const staticDurationMs = staticSinceMs ? (now - staticSinceMs) : 0;
+
+        let aiChecked = false;
+        let aiHasFace = false;
 
         // Primary 1: MediaPipe FaceDetector
         if (mpFaceDetector) {
@@ -2411,35 +2448,57 @@
               const ts = Math.max(lastMpTimestamp + 1, Math.round(performance.now()));
               lastMpTimestamp = ts;
               const result = mpFaceDetector.detectForVideo(videoEl, ts);
-              const hasFace = result && Array.isArray(result.detections) && result.detections.length > 0;
-              return { status: hasFace ? "present" : "absent", frame };
+              lastMpHasFace = hasNearDeskFace(result && result.detections, videoEl.videoWidth);
             }
+            aiChecked = true;
+            aiHasFace = lastMpHasFace;
           } catch (e) {
-            // Fall through on transient error
+            aiChecked = false;
           }
         }
 
         // Primary 2: Chrome native FaceDetector
-        if (nativeFaceDetector) {
+        if (!aiChecked && nativeFaceDetector) {
           try {
             const faces = await nativeFaceDetector.detect(videoEl);
-            const hasFace = Array.isArray(faces) && faces.length > 0;
-            return { status: hasFace ? "present" : "absent", frame };
+            aiChecked = true;
+            aiHasFace = hasNearDeskFace(faces, videoEl.videoWidth);
           } catch (e) {
             nativeFaceDetector = null;
           }
         }
 
-        // Fallback: Motion + background-change heuristic (immune to warm walls/wood)
         if (phaseMode === "wait_leave") {
-          if (frame.motionRatio > 0.032) {
+          if (aiChecked) {
+            if (aiHasFace) {
+              // Override phantom AI face on an empty chair/curtain if scene changed and is completely static
+              if (staticDurationMs >= 4000 && (frame.diffFromSeated > 0.12 || sawLeaveMotion)) {
+                return { status: "absent", frame };
+              }
+              return { status: "present", frame };
+            }
+            // No face detected: if someone is actively moving right in front of lens, wait for motion to settle
+            if (frame.motionRatio > 0.036) {
+              return { status: "present", frame };
+            }
+            return { status: "absent", frame };
+          }
+
+          // Fallback when AI isn't available: motion + staticness + seated-diff
+          if (frame.motionRatio > 0.030) {
             return { status: "present", frame };
           }
-          if (frame.diffFromSeated > 0.14 || (Date.now() - lastMotionAtMs) > 2000) {
+          if (frame.diffFromSeated > 0.12 || staticDurationMs >= 1800 || (now - lastMotionAtMs) > 2200) {
             return { status: "absent", frame };
           }
           return { status: "present", frame };
         } else {
+          // Break monitoring: face or sustained change from empty desk
+          if (aiChecked) {
+            if (aiHasFace) return { status: "present", frame };
+            if (frame.motionRatio > 0.05 && frame.bgDiffRatio > 0.22) return { status: "present", frame };
+            return { status: "absent", frame };
+          }
           if (!emptyDeskSignature) {
             emptyDeskSignature = new Float32Array(frame.lumaArr);
           }
@@ -2636,6 +2695,7 @@
             return;
           }
           if (res.status === "occluded") {
+            presentStreak = 0;
             absentSinceMs = null;
             maybeRemindToLeave(true);
             updateDetectorBadge("объектив закрыт");
@@ -2646,17 +2706,22 @@
             return;
           }
           if (res.status === "present") {
-            absentSinceMs = null;
-            maybeRemindToLeave(false);
-            updateDetectorBadge("вижу тебя");
-            const sub = waitRemindCount > 0
-              ? `Напоминание ${waitRemindCount}: встань из-за стола, чтобы начался перерыв`
-              : "Встань и отойди от стола, чтобы начался перерыв";
-            setWaitBanner("present", "Камера видит тебя за столом", sub);
+            presentStreak += 1;
+            // Require 2 consecutive present frames to reset an active exit countdown (prevents shadow/noise flicker)
+            if (absentSinceMs === null || presentStreak >= 2) {
+              absentSinceMs = null;
+              maybeRemindToLeave(false);
+              updateDetectorBadge("вижу тебя");
+              const sub = waitRemindCount > 0
+                ? `Напоминание ${waitRemindCount}: встань из-за стола, чтобы начался перерыв`
+                : "Встань и отойди от стола, чтобы начался перерыв";
+              setWaitBanner("present", "Камера видит тебя за столом", sub);
+            }
             return;
           }
 
           // Absent under normal lighting
+          presentStreak = 0;
           updateDetectorBadge("никого нет");
           if (absentSinceMs === null) {
             absentSinceMs = Date.now();
