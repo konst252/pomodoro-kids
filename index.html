@@ -10,100 +10,15 @@
   <meta name="apple-mobile-web-app-title" content="Помидоро" />
   <title>Помидоро для учёбы</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23F7F5F0'/%3E%3Ccircle cx='64' cy='70' r='40' fill='%23E05A47'/%3E%3Cpath d='M64 30c-6-10-18-12-24-6 10 4 16 8 20 14 4-8 12-12 24-12-6-6-14-4-20 4z' fill='%232D7D5E'/%3E%3Ccircle cx='64' cy='70' r='26' fill='none' stroke='%23FFF7F0' stroke-width='5' opacity='0.9'/%3E%3Cpath d='M64 56v16l10 6' fill='none' stroke='%23FFF7F0' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
   <script>
-    // Generate embedded PNG app icons & Web App Manifest dynamically inside single HTML file
-    (function () {
-      try {
-        function makePngIcon(size) {
-          var c = document.createElement("canvas");
-          c.width = size;
-          c.height = size;
-          var ctx = c.getContext("2d");
-          var r = size * 0.22;
-          // Rounded background
-          ctx.fillStyle = "#F7F5F0";
-          ctx.beginPath();
-          ctx.moveTo(r, 0);
-          ctx.arcTo(size, 0, size, size, r);
-          ctx.arcTo(size, size, 0, size, r);
-          ctx.arcTo(0, size, 0, 0, r);
-          ctx.arcTo(0, 0, size, 0, r);
-          ctx.closePath();
-          ctx.fill();
-
-          // Tomato body
-          var cx = size * 0.5;
-          var cy = size * 0.56;
-          var rad = size * 0.32;
-          ctx.fillStyle = "#E05A47";
-          ctx.beginPath();
-          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Leaf stem
-          ctx.fillStyle = "#2D7D5E";
-          ctx.beginPath();
-          ctx.ellipse(cx - size * 0.08, cy - rad * 0.92, size * 0.11, size * 0.05, -0.35, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.beginPath();
-          ctx.ellipse(cx + size * 0.08, cy - rad * 0.92, size * 0.11, size * 0.05, 0.35, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillRect(cx - size * 0.02, cy - rad * 1.15, size * 0.04, size * 0.1);
-
-          // Clock dial
-          ctx.strokeStyle = "rgba(255, 248, 240, 0.92)";
-          ctx.lineWidth = size * 0.045;
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.beginPath();
-          ctx.arc(cx, cy, rad * 0.62, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.moveTo(cx, cy - rad * 0.34);
-          ctx.lineTo(cx, cy);
-          ctx.lineTo(cx + rad * 0.25, cy + rad * 0.15);
-          ctx.stroke();
-
-          return c.toDataURL("image/png");
-        }
-
-        var icon192 = makePngIcon(192);
-        var icon512 = makePngIcon(512);
-
-        var appleIcon = document.createElement("link");
-        appleIcon.rel = "apple-touch-icon";
-        appleIcon.href = icon192;
-        document.head.appendChild(appleIcon);
-
-        var pngFav = document.createElement("link");
-        pngFav.rel = "icon";
-        pngFav.type = "image/png";
-        pngFav.sizes = "192x192";
-        pngFav.href = icon192;
-        document.head.appendChild(pngFav);
-
-        var manifest = {
-          name: "Помидоро для учёбы",
-          short_name: "Помидоро",
-          description: "Детский таймер Помидоро с контролем перерыва",
-          start_url: window.location.href,
-          display: "fullscreen",
-          orientation: "portrait",
-          background_color: "#F7F5F0",
-          theme_color: "#3B6E8C",
-          icons: [
-            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-          ]
-        };
-
-        var mLink = document.createElement("link");
-        mLink.rel = "manifest";
-        mLink.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
-        document.head.appendChild(mLink);
-      } catch (e) {}
-    })();
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
   </script>
   <style>
     :root {
@@ -1479,7 +1394,7 @@
           </svg>
           <div class="timer-center">
             <div class="timer-digits" id="break-timer">05:00</div>
-            <div class="timer-sub" id="break-sub-label">Отдых от экрана</div>
+            <div class="timer-sub" id="break-sub-label">Время размяться и отдохнуть</div>
           </div>
         </div>
       </div>
@@ -1490,7 +1405,7 @@
           <button type="button" id="btn-clear-notes" class="text-btn danger">Очистить всё</button>
         </div>
         <ul class="notes-list" id="break-notes-list"></ul>
-        <p class="notes-empty" id="break-notes-empty">Список пуст — просто отдохни и подвигайся!</p>
+        <p class="notes-empty" id="break-notes-empty">Список пуст — отдохни, попей воды и подвигайся!</p>
       </section>
     </main>
   </div>
@@ -1605,9 +1520,10 @@
           </select>
         </div>
         <div id="voice-quality-hint" class="voice-hint" style="display:none;">
-          Чтобы голос звучал максимально живо без «робота», включите интернет или скачайте голосовой пакет HD в Настройках Android → Синтез речи Google.
+          Подсказка для Android: чтобы загрузить более естественные русские голоса, откройте на телефоне <strong>Настройки → Язык и ввод (или Спец. возможности) → Синтез речи → Google</strong> → выберите русский язык и скачайте нужный голос.
         </div>
         <button type="button" id="btn-test-sound" class="secondary-btn">🔊 Проверить звук</button>
+        <div class="feedback-msg" id="voice-status-msg"></div>
       </div>
 
       <!-- App Install -->
@@ -1729,6 +1645,7 @@
       let audioCtx = null;
       let speechUnlocked = false;
       let availableVoices = [];
+      let currentUtterance = null;
 
       // Camera & Detection state
       let mediaStream = null;
@@ -1740,6 +1657,8 @@
       let lastMpVideoTime = -1;
       let lastMpTimestamp = 0;
       let absentSinceMs = null;
+      let lastWaitRemindMs = 0;
+      let waitRemindCount = 0;
       let prevFrameLuma = null;
       let seatedBaselineLuma = null;
       let waitFrameCount = 0;
@@ -1820,6 +1739,7 @@
         setVoiceUri: $("set-voice-uri"),
         voiceQualityHint: $("voice-quality-hint"),
         btnTestSound: $("btn-test-sound"),
+        voiceStatusMsg: $("voice-status-msg"),
         settingsInstallSection: $("settings-install-section"),
         btnInstallSettings: $("btn-install-settings"),
         installModal: $("install-modal"),
@@ -1952,7 +1872,7 @@
       /* =========================
        *  Web Audio & SpeechSynthesis
        * ========================= */
-      function unlockAudioAndSpeech() {
+      function unlockAudioOnly() {
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) {
@@ -1970,12 +1890,15 @@
             source.start(0);
           }
         } catch (e) {}
+      }
 
+      function unlockAudioAndSpeech() {
+        unlockAudioOnly();
         if ("speechSynthesis" in window && !speechUnlocked) {
           try {
             loadVoices();
             window.speechSynthesis.cancel();
-            const primer = new SpeechSynthesisUtterance(" ");
+            const primer = new SpeechSynthesisUtterance("");
             primer.volume = 0;
             primer.lang = "ru-RU";
             window.speechSynthesis.speak(primer);
@@ -2010,8 +1933,13 @@
       function scoreRussianVoice(v, gender) {
         const meta = `${v.name} ${v.voiceURI}`;
         let score = 0;
-        if (!v.localService) score += 100; // Prefer network/HD voices (much less metallic)
-        if (NATURAL_VOICE_RE.test(meta)) score += 60;
+        // Prefer online/HD voices when online; prefer reliable local voices when offline
+        if (navigator.onLine) {
+          if (!v.localService) score += 80;
+          if (NATURAL_VOICE_RE.test(meta)) score += 60;
+        } else {
+          if (v.localService) score += 80;
+        }
         if (ROBOTIC_VOICE_RE.test(meta)) score -= 80;
 
         const isFemale = FEMALE_VOICE_RE.test(meta);
@@ -2123,30 +2051,64 @@
         playTone(1318.5, 0, 0.3, "sine", 0.06);
       }
 
-      function speakText(text) {
-        if (!("speechSynthesis" in window)) return;
+      function setVoiceStatus(msg, isErr) {
+        if (!els.voiceStatusMsg) return;
+        els.voiceStatusMsg.textContent = msg || "";
+        els.voiceStatusMsg.className = isErr ? "feedback-msg error" : "feedback-msg";
+      }
+
+      function speakText(text, isTestMode) {
+        if (!("speechSynthesis" in window)) {
+          if (isTestMode) setVoiceStatus("Браузер не поддерживает голосовой синтез", true);
+          return;
+        }
         try {
-          const utt = new SpeechSynthesisUtterance(text);
-          utt.lang = "ru-RU";
-          utt.rate = 0.97;
-
+          window.speechSynthesis.cancel();
           const { voice, nativeGenderMatch } = pickRussianVoice(state.settings.voiceGender);
-          if (voice) utt.voice = voice;
 
-          // Keep pitch close to 1.0 when a native voice matches gender so Android TTS doesn't sound metallic
-          if (nativeGenderMatch) {
-            utt.pitch = state.settings.voiceGender === "female" ? 1.02 : 0.96;
-          } else {
-            utt.pitch = state.settings.voiceGender === "female" ? 1.08 : 0.87;
-          }
+          const startUtterance = (useVoice) => {
+            const utt = new SpeechSynthesisUtterance(text);
+            utt.lang = "ru-RU";
+            utt.rate = 0.97;
+            if (useVoice) utt.voice = useVoice;
 
-          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-            window.speechSynthesis.cancel();
-            setTimeout(() => window.speechSynthesis.speak(utt), 60);
-          } else {
+            if (useVoice && nativeGenderMatch) {
+              utt.pitch = state.settings.voiceGender === "female" ? 1.02 : 0.96;
+            } else {
+              utt.pitch = state.settings.voiceGender === "female" ? 1.08 : 0.87;
+            }
+
+            utt.onstart = () => {
+              if (isTestMode) {
+                setVoiceStatus(useVoice ? `Говорит: ${useVoice.name}` : "Говорит системный голос по умолчанию", false);
+              }
+            };
+            utt.onend = () => {
+              if (currentUtterance === utt) currentUtterance = null;
+            };
+            utt.onerror = (ev) => {
+              if (currentUtterance === utt) currentUtterance = null;
+              if (ev && (ev.error === "canceled" || ev.error === "interrupted")) return;
+              // Automatic fallback to system default voice if selected voice failed (e.g. offline network voice)
+              if (useVoice) {
+                startUtterance(null);
+              } else if (isTestMode) {
+                setVoiceStatus("Не удалось озвучить: проверьте системный синтез речи в настройках телефона", true);
+              }
+            };
+
+            currentUtterance = utt;
             window.speechSynthesis.speak(utt);
+            speechUnlocked = true;
+          };
+
+          if (isTestMode) {
+            setVoiceStatus(voice ? `Запуск голоса: ${voice.name}...` : "Запуск системного голоса...", false);
           }
-        } catch (e) {}
+          startUtterance(voice);
+        } catch (e) {
+          if (isTestMode) setVoiceStatus("Ошибка запуска синтеза речи", true);
+        }
       }
 
       function triggerNotification(eventType) {
@@ -2159,20 +2121,24 @@
           playAlarm();
           return;
         }
-        // Voice + soft ding
+        // Voice + soft ding (speak synchronously to preserve Chrome user gesture & avoid blocking)
         playSoftDing();
         let text = "";
         if (eventType === "work_end_cam") {
-          text = "Время вышло. Встань из-за стола, чтобы начался перерыв";
+          text = "Урок закончен. Встань из-за стола, чтобы начался перерыв";
+        } else if (eventType === "wait_remind") {
+          text = "Не засиживайся! Время вышло, встань из-за стола";
+        } else if (eventType === "wait_remind_occluded") {
+          text = "Камера закрыта. Освободи объектив и встань из-за стола";
         } else if (eventType === "break_start") {
-          text = "Перерыв начался. Отдохни от экрана";
+          text = "Перерыв начался. Отдохни, разомнись и попей воды";
         } else if (eventType === "break_end") {
-          text = "Перерыв окончен. Пора возвращаться к урокам";
+          text = "Перерыв закончился. Пора возвращаться к урокам";
         } else if (eventType === "test") {
-          text = "Проверка звука. Перерыв начался. Отдохни от экрана";
+          text = "Проверка звука. Урок закончен, время сделать перерыв и размяться";
         }
         if (text) {
-          setTimeout(() => speakText(text), 320);
+          speakText(text, eventType === "test");
         }
       }
 
@@ -2612,6 +2578,8 @@
         showScreen("wait_leave");
         requestWakeLock();
         absentSinceMs = null;
+        lastWaitRemindMs = Date.now();
+        waitRemindCount = 0;
         lastCamStatus = "init";
         els.btnRetryCamWait.style.display = "none";
         setWaitBanner("init", "Включаем фронтальную камеру...", "Подожди секунду");
@@ -2638,6 +2606,14 @@
         els.waitCamFrame.className = `camera-frame${type === "present" || type === "absent" || type === "occluded" ? " status-" + type : ""}`;
       }
 
+      function maybeRemindToLeave(isOccluded) {
+        if (Date.now() - lastWaitRemindMs < 20000) return false;
+        lastWaitRemindMs = Date.now();
+        waitRemindCount += 1;
+        triggerNotification(isOccluded ? "wait_remind_occluded" : "wait_remind");
+        return true;
+      }
+
       async function runWaitLeaveCheck() {
         if (camDetectBusy || state.phase !== "wait_leave") return;
         camDetectBusy = true;
@@ -2650,14 +2626,22 @@
           }
           if (res.status === "occluded") {
             absentSinceMs = null;
+            maybeRemindToLeave(true);
             updateDetectorBadge("объектив закрыт");
-            setWaitBanner("occluded", "Камера закрыта! Освободи объектив", "Не закрывай камеру и не клади телефон экраном вниз");
+            const sub = waitRemindCount > 0
+              ? `Напоминание ${waitRemindCount}: освободи объектив и встань из-за стола`
+              : "Не закрывай камеру и не клади телефон экраном вниз";
+            setWaitBanner("occluded", "Камера закрыта! Освободи объектив", sub);
             return;
           }
           if (res.status === "present") {
             absentSinceMs = null;
+            maybeRemindToLeave(false);
             updateDetectorBadge("вижу тебя");
-            setWaitBanner("present", "Камера видит тебя за столом", "Встань и отойди от стола, чтобы начался перерыв");
+            const sub = waitRemindCount > 0
+              ? `Напоминание ${waitRemindCount}: встань из-за стола, чтобы начался перерыв`
+              : "Встань и отойди от стола, чтобы начался перерыв";
+            setWaitBanner("present", "Камера видит тебя за столом", sub);
             return;
           }
 
@@ -2756,7 +2740,7 @@
           els.breakCamSub.textContent = "Таймер перерыва идёт";
           els.breakRing.classList.remove("paused-mode");
           els.breakRing.classList.add("break-mode");
-          els.breakSubLabel.textContent = "Отдых от экрана";
+          els.breakSubLabel.textContent = "Время размяться и отдохнуть";
         }
       }
 
@@ -3048,6 +3032,7 @@
         els.setNewPin.value = "";
         els.pinChangeMsg.textContent = "";
         els.pinChangeMsg.className = "feedback-msg";
+        setVoiceStatus("", false);
 
         els.setLeaveDelay.querySelectorAll("[data-delay]").forEach((b) => {
           b.classList.toggle("active", Number(b.getAttribute("data-delay")) === s.leaveDelaySec);
@@ -3272,7 +3257,7 @@
       });
 
       els.btnTestSound.addEventListener("click", () => {
-        unlockAudioAndSpeech();
+        unlockAudioOnly();
         triggerNotification("test");
       });
 
