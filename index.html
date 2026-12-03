@@ -1,0 +1,2909 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="notebook">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Помидоро для учёбы</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-2: #EFECE4;
+      --text: #1E242B;
+      --text-muted: #5C6672;
+      --accent: #3B6E8C;
+      --accent-contrast: #FFFFFF;
+      --accent-2: #C86D51;
+      --accent-soft: rgba(59, 110, 140, 0.12);
+      --accent-2-soft: rgba(200, 109, 81, 0.14);
+      --border: #E0DAD0;
+      --shadow: 0 8px 24px rgba(30, 36, 43, 0.07);
+      --danger: #C94A4A;
+      --danger-soft: rgba(201, 74, 74, 0.12);
+      --success: #2E7D5B;
+      --success-soft: rgba(46, 125, 91, 0.13);
+      --warn: #C77D20;
+      --warn-soft: rgba(199, 125, 32, 0.14);
+      --ring-track: #E5E0D6;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    html[data-theme="focus"] {
+      --bg: #16181D;
+      --surface: #20242C;
+      --surface-2: #2A2F3A;
+      --text: #EAECEF;
+      --text-muted: #9BA3B0;
+      --accent: #E07A5F;
+      --accent-contrast: #16181D;
+      --accent-2: #F2A65A;
+      --accent-soft: rgba(224, 122, 95, 0.16);
+      --accent-2-soft: rgba(242, 166, 90, 0.16);
+      --border: #323846;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --danger: #EB6F6F;
+      --danger-soft: rgba(235, 111, 111, 0.16);
+      --success: #52B788;
+      --success-soft: rgba(82, 183, 136, 0.16);
+      --warn: #F2B154;
+      --warn-soft: rgba(242, 177, 84, 0.16);
+      --ring-track: #2E3440;
+    }
+
+    html[data-theme="mint"] {
+      --bg: #EDF3EE;
+      --surface: #FAFDFB;
+      --surface-2: #DFEAE1;
+      --text: #1B3328;
+      --text-muted: #4E6B5D;
+      --accent: #2D7D5E;
+      --accent-contrast: #FFFFFF;
+      --accent-2: #D97D54;
+      --accent-soft: rgba(45, 125, 94, 0.12);
+      --accent-2-soft: rgba(217, 125, 84, 0.14);
+      --border: #CBE0D0;
+      --shadow: 0 8px 24px rgba(27, 51, 40, 0.07);
+      --danger: #C94A4A;
+      --danger-soft: rgba(201, 74, 74, 0.12);
+      --success: #236B4F;
+      --success-soft: rgba(35, 107, 79, 0.14);
+      --warn: #B9731A;
+      --warn-soft: rgba(185, 115, 26, 0.14);
+      --ring-track: #D3E4D7;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.4;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 16px 24px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      max-width: calc(100% - 52px);
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 0.2s, color 0.2s, transform 0.1s;
+    }
+
+    .theme-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+    }
+
+    .gear-btn {
+      appearance: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.2s, background-color 0.2s, transform 0.1s;
+    }
+
+    .gear-btn:active {
+      transform: scale(0.94);
+    }
+
+    @media (max-width: 370px) {
+      .theme-btn {
+        font-size: 12px;
+        padding: 5px 8px;
+        gap: 4px;
+      }
+      .theme-dot {
+        width: 8px;
+        height: 8px;
+      }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Cycle Indicators */
+    .cycle-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cycle-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .cycle-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pomodoro-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pomo-dot {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      transition: all 0.25s ease;
+      position: relative;
+      opacity: 0.55;
+    }
+
+    .pomo-dot.done {
+      background: var(--accent-2-soft);
+      border-color: var(--accent-2);
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .pomo-dot.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      opacity: 1;
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .pomo-dot .pomo-leaf {
+      filter: grayscale(1);
+      opacity: 0.45;
+      transition: filter 0.25s, opacity 0.25s;
+    }
+
+    .pomo-dot.done .pomo-leaf {
+      filter: none;
+      opacity: 1;
+    }
+
+    .pomo-dot.current .pomo-leaf {
+      filter: none;
+      opacity: 0.85;
+    }
+
+    /* Prep Screen */
+    .prep-main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .prep-title {
+      margin: 0;
+      font-size: clamp(22px, 6vw, 27px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .task-input {
+      width: 100%;
+      padding: 16px 44px 16px 16px;
+      font-size: 18px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .task-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .task-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .clear-input-btn {
+      position: absolute;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-input-btn.visible {
+      display: inline-flex;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s, background-color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .stand-hint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .stand-hint.hidden {
+      display: none;
+    }
+
+    /* Work Screen */
+    .pinned-task {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .pinned-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .pinned-text {
+      font-size: clamp(19px, 5vw, 23px);
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    /* Timer Ring */
+    .timer-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: min(72vw, 270px);
+      height: min(72vw, 270px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 14;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 14;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    }
+
+    .ring-progress.break-mode {
+      stroke: var(--success);
+    }
+
+    .ring-progress.paused-mode {
+      stroke: var(--warn);
+    }
+
+    .timer-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .timer-digits {
+      font-size: clamp(44px, 13vw, 58px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .timer-sub {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Thought Parking (Work screen) */
+    .parking-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .parking-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .parking-input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      font-size: 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .parking-input:focus {
+      border-color: var(--accent);
+    }
+
+    .parking-add-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent-2);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .parking-add-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .parking-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 0 2px;
+      min-height: 20px;
+    }
+
+    .parking-toast {
+      color: var(--success);
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .parking-toast.show {
+      opacity: 1;
+    }
+
+    /* Camera Preview & Status */
+    .camera-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .wait-heading {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .camera-frame {
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #111418;
+      border: 3px solid var(--border);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-frame.mini {
+      max-width: 150px;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius-sm);
+      border-width: 2px;
+    }
+
+    .camera-frame.status-present {
+      border-color: var(--warn);
+    }
+
+    .camera-frame.status-absent {
+      border-color: var(--success);
+    }
+
+    .camera-frame.status-occluded {
+      border-color: var(--danger);
+    }
+
+    video.cam-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+
+    .cam-badge-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(15, 18, 22, 0.72);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
+    }
+
+    .status-banner {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.35;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .status-banner.present {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .status-banner.absent {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-banner.occluded,
+    .status-banner.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .wait-subhint {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .secondary-btn {
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Break Screen */
+    .break-header-pill {
+      align-self: center;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .break-cam-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .break-cam-bar.visible {
+      display: flex;
+    }
+
+    .break-cam-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .break-cam-status {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .break-cam-status.paused {
+      color: var(--warn);
+    }
+
+    .break-cam-status.occluded {
+      color: var(--danger);
+    }
+
+    .break-cam-status.ok {
+      color: var(--success);
+    }
+
+    /* Notes list in break */
+    .notes-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notes-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .text-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .text-btn.danger {
+      color: var(--danger);
+    }
+
+    .notes-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .note-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .note-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent-contrast);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .note-item.done .note-check {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .note-text {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .note-item.done .note-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .note-del {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .notes-empty {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 15, 20, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* PIN Keypad */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 6px 0;
+    }
+
+    .pin-dots.shake {
+      animation: shake 0.36s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: transparent;
+      transition: background-color 0.15s, transform 0.15s;
+    }
+
+    .pin-dot.filled {
+      background: var(--accent);
+      transform: scale(1.1);
+    }
+
+    .pin-error {
+      min-height: 20px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      height: 60px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s, background-color 0.15s;
+    }
+
+    .key-btn:active {
+      transform: scale(0.94);
+      background: var(--accent-soft);
+    }
+
+    .key-btn.action {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Parent Settings Form */
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .settings-section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field input[type="number"],
+    .field input[type="password"],
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .toggle-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .segmented {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .stats-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .danger-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .inline-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .feedback-msg {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--success);
+      min-height: 18px;
+    }
+
+    .feedback-msg.error {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="theme-switcher" role="group" aria-label="Тема оформления">
+        <button type="button" class="theme-btn active" data-theme-btn="notebook">
+          <span class="theme-dot" style="background:#F7F5F0"></span>Тетрадь
+        </button>
+        <button type="button" class="theme-btn" data-theme-btn="focus">
+          <span class="theme-dot" style="background:#16181D"></span>Фокус
+        </button>
+        <button type="button" class="theme-btn" data-theme-btn="mint">
+          <span class="theme-dot" style="background:#2D7D5E"></span>Мята
+        </button>
+      </div>
+      <button type="button" id="btn-open-settings" class="gear-btn" aria-label="Родительские настройки" title="Родительские настройки">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.13H21a2 2 0 1 1 0 4h-.09c-.63.11-1.14.53-1.51 1.13z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 1. Preparation Screen -->
+    <main id="screen-prep" class="screen active">
+      <section class="card cycle-card" aria-label="Прогресс дневного цикла">
+        <div class="cycle-header">
+          <span>Дневной цикл</span>
+          <span class="cycle-badge" id="prep-cycle-badge">1 из 4 до большого перерыва</span>
+        </div>
+        <div class="pomodoro-row" id="prep-pomo-row"></div>
+      </section>
+
+      <section class="card prep-main">
+        <h1 class="prep-title" id="prep-prompt-title">Что делаем эти 25 минут?</h1>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="task-input"
+            class="task-input"
+            maxlength="80"
+            autocomplete="off"
+            placeholder="Например: математика, задачи 1–3"
+            aria-label="Задача на урок"
+          />
+          <button type="button" id="btn-clear-task" class="clear-input-btn" aria-label="Очистить задачу">&times;</button>
+        </div>
+
+        <button type="button" id="btn-start-work" class="primary-btn" disabled>
+          Начать урок
+        </button>
+
+        <div id="stand-hint" class="stand-hint">
+          <span aria-hidden="true">📱</span>
+          <span>Поставь телефон на подставку на стол</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. Work Screen -->
+    <main id="screen-work" class="screen">
+      <div class="pinned-task">
+        <div class="pinned-label">Сейчас в фокусе</div>
+        <div class="pinned-text" id="work-task-title"></div>
+      </div>
+
+      <div class="timer-stage">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="112"></circle>
+            <circle id="work-ring" class="ring-progress" cx="130" cy="130" r="112"></circle>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-digits" id="work-timer">25:00</div>
+            <div class="timer-sub" id="work-cycle-sub">Помидор 1 из 4</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card parking-card" aria-label="Парковка мыслей">
+        <form id="parking-form" class="parking-row">
+          <input
+            type="text"
+            id="parking-input"
+            class="parking-input"
+            maxlength="100"
+            autocomplete="off"
+            placeholder="Отвлекающая мысль (записать на перерыв)"
+          />
+          <button type="submit" id="parking-add-btn" class="parking-add-btn" disabled aria-label="Добавить мысль">+</button>
+        </form>
+        <div class="parking-meta">
+          <span id="parking-count">На перерыв записано: 0</span>
+          <span id="parking-toast" class="parking-toast">Записано ✓</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. Wait to Leave Desk Screen -->
+    <main id="screen-wait" class="screen">
+      <section class="card camera-card">
+        <h2 class="wait-heading">Время вышло! Пора отдохнуть</h2>
+        <div class="camera-frame" id="wait-cam-frame">
+          <video id="wait-video" class="cam-video" playsinline muted autoplay></video>
+          <div class="cam-badge-overlay" id="wait-detector-badge">Запуск камеры...</div>
+        </div>
+        <div class="status-banner" id="wait-status-banner">Включаем фронтальную камеру...</div>
+        <p class="wait-subhint" id="wait-subhint">Встань из-за стола, чтобы начался перерыв</p>
+        <button type="button" id="btn-retry-cam-wait" class="secondary-btn" style="display:none;">Включить камеру снова</button>
+      </section>
+    </main>
+
+    <!-- 4. Break Screen -->
+    <main id="screen-break" class="screen">
+      <div class="break-header-pill" id="break-type-pill">Короткий перерыв</div>
+
+      <div class="break-cam-bar" id="break-cam-bar">
+        <div class="camera-frame mini" id="break-cam-frame">
+          <video id="break-video" class="cam-video" playsinline muted autoplay></video>
+        </div>
+        <div class="break-cam-info">
+          <div class="break-cam-status ok" id="break-cam-status">Отдыхай подальше от стола</div>
+          <div style="font-size:12px;color:var(--text-muted);" id="break-cam-sub">Камера проверяет, чтобы ты не садился раньше времени</div>
+        </div>
+      </div>
+
+      <div class="timer-stage">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+            <circle class="ring-track" cx="130" cy="130" r="112"></circle>
+            <circle id="break-ring" class="ring-progress break-mode" cx="130" cy="130" r="112"></circle>
+          </svg>
+          <div class="timer-center">
+            <div class="timer-digits" id="break-timer">05:00</div>
+            <div class="timer-sub" id="break-sub-label">Отдых от экрана</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card notes-card" aria-label="Записано на перерыв">
+        <div class="notes-header">
+          <h3 class="notes-title">Записано на перерыв</h3>
+          <button type="button" id="btn-clear-notes" class="text-btn danger">Очистить всё</button>
+        </div>
+        <ul class="notes-list" id="break-notes-list"></ul>
+        <p class="notes-empty" id="break-notes-empty">Список пуст — просто отдохни и подвигайся!</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="pin-modal-title">Родительский доступ</h2>
+        <button type="button" id="btn-close-pin" class="modal-close" aria-label="Закрыть">&times;</button>
+      </div>
+      <div style="text-align:center;color:var(--text-muted);font-size:14px;font-weight:600;">
+        Введите 4-значный PIN-код
+      </div>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="pin-error" id="pin-error"></div>
+      <div class="keypad" id="pin-keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn action" data-key="cancel">Отмена</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn action" data-key="back">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="settings-modal-title">Родительские настройки</h2>
+        <button type="button" id="btn-close-settings" class="modal-close" aria-label="Закрыть">&times;</button>
+      </div>
+
+      <!-- Timers -->
+      <div class="settings-section">
+        <div class="section-label">Таймеры и циклы</div>
+        <div class="setting-grid">
+          <div class="field">
+            <label for="set-work-min">Работа (мин)</label>
+            <input type="number" id="set-work-min" min="1" max="120" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="set-short-min">Короткий перерыв</label>
+            <input type="number" id="set-short-min" min="1" max="60" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="set-long-min">Длинный перерыв</label>
+            <input type="number" id="set-long-min" min="1" max="90" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="set-cycles">Циклов до длинного</label>
+            <input type="number" id="set-cycles" min="1" max="10" inputmode="numeric" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera -->
+      <div class="settings-section">
+        <div class="section-label">Контроль перерыва</div>
+        <div class="toggle-row">
+          <span class="toggle-title">Контроль камерой</span>
+          <label class="switch">
+            <input type="checkbox" id="set-cam-enabled" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="field">
+          <label>Время фиксации ухода из-за стола (сек)</label>
+          <div class="segmented" id="set-leave-delay">
+            <button type="button" class="seg-btn" data-delay="3">3 сек</button>
+            <button type="button" class="seg-btn" data-delay="5">5 сек</button>
+            <button type="button" class="seg-btn" data-delay="10">10 сек</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sound & Voice -->
+      <div class="settings-section">
+        <div class="section-label">Звук и голос</div>
+        <div class="field">
+          <label for="set-sound-mode">Режим оповещения</label>
+          <select id="set-sound-mode">
+            <option value="chime">Мягкий колокольчик</option>
+            <option value="alarm">Настойчивый будильник</option>
+            <option value="voice">Голос + мягкий сигнал</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Голос озвучки</label>
+          <div class="segmented" id="set-voice-gender">
+            <button type="button" class="seg-btn" data-gender="female">Женский голос</button>
+            <button type="button" class="seg-btn" data-gender="male">Мужской голос</button>
+          </div>
+        </div>
+        <button type="button" id="btn-test-sound" class="secondary-btn">🔊 Проверить звук</button>
+      </div>
+
+      <!-- Security -->
+      <div class="settings-section">
+        <div class="section-label">Смена PIN-кода</div>
+        <div class="inline-row">
+          <input type="password" id="set-new-pin" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="Новый 4-значный PIN" />
+          <button type="button" id="btn-save-pin" class="secondary-btn">Сохранить</button>
+        </div>
+        <div class="feedback-msg" id="pin-change-msg"></div>
+      </div>
+
+      <!-- Today's Stats -->
+      <div class="settings-section">
+        <div class="section-label">Статистика за сегодня</div>
+        <div class="stats-box">
+          <div class="stat-tile">
+            <div class="stat-val" id="stat-cycles">0</div>
+            <div class="stat-lbl">Завершено уроков</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-val" id="stat-minutes">0 мин</div>
+            <div class="stat-lbl">Время фокуса</div>
+          </div>
+        </div>
+        <button type="button" id="btn-reset-stats" class="secondary-btn">Сбросить статистику за сегодня</button>
+      </div>
+
+      <!-- Emergency Reset -->
+      <div class="settings-section">
+        <div class="section-label">Аварийное управление</div>
+        <button type="button" id="btn-force-reset" class="danger-btn">Принудительно сбросить текущий таймер</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden canvas for local camera pixel analysis -->
+  <canvas id="analysis-canvas" width="96" height="72" style="display:none;"></canvas>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "pomodoro_kids_state_v1";
+      const RING_RADIUS = 112;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+      const DEFAULT_SETTINGS = {
+        workMinutes: 25,
+        shortBreakMinutes: 5,
+        longBreakMinutes: 15,
+        cyclesBeforeLongBreak: 4,
+        cameraEnabled: true,
+        leaveDelaySec: 5,
+        soundMode: "voice", // "chime" | "alarm" | "voice"
+        voiceGender: "female", // "female" | "male"
+        pin: "0000"
+      };
+
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function createInitialState() {
+        return {
+          theme: "notebook",
+          phase: "prep", // "prep" | "work" | "wait_leave" | "break"
+          task: "",
+          cycleIndex: 0, // 0 .. cyclesBeforeLongBreak - 1
+          isLongBreak: false,
+          endTimestamp: null,
+          totalDurationMs: 0,
+          breakPaused: false,
+          pausedRemainingMs: 0,
+          notes: [],
+          settings: { ...DEFAULT_SETTINGS },
+          dailyStats: {
+            date: getTodayKey(),
+            completedCycles: 0,
+            focusMinutes: 0
+          }
+        };
+      }
+
+      let state = loadState();
+      let timerTickId = null;
+      let wakeLockSentinel = null;
+      let audioCtx = null;
+      let speechUnlocked = false;
+      let availableVoices = [];
+
+      // Camera & Detection state
+      let mediaStream = null;
+      let detectIntervalId = null;
+      let blazeModel = null;
+      let blazeLoadingPromise = null;
+      let blazeFailed = false;
+      let absentSinceMs = null;
+      let prevFrameLuma = null;
+      let emptyDeskSignature = null;
+      let lastCamStatus = "init"; // "init" | "present" | "absent" | "occluded" | "error"
+      let camDetectBusy = false;
+
+      // DOM elements
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        themeBtns: document.querySelectorAll("[data-theme-btn]"),
+        screens: {
+          prep: $("screen-prep"),
+          work: $("screen-work"),
+          wait_leave: $("screen-wait"),
+          break: $("screen-break")
+        },
+        prepCycleBadge: $("prep-cycle-badge"),
+        prepPomoRow: $("prep-pomo-row"),
+        prepPromptTitle: $("prep-prompt-title"),
+        taskInput: $("task-input"),
+        btnClearTask: $("btn-clear-task"),
+        btnStartWork: $("btn-start-work"),
+        standHint: $("stand-hint"),
+
+        workTaskTitle: $("work-task-title"),
+        workRing: $("work-ring"),
+        workTimer: $("work-timer"),
+        workCycleSub: $("work-cycle-sub"),
+        parkingForm: $("parking-form"),
+        parkingInput: $("parking-input"),
+        parkingAddBtn: $("parking-add-btn"),
+        parkingCount: $("parking-count"),
+        parkingToast: $("parking-toast"),
+
+        waitCamFrame: $("wait-cam-frame"),
+        waitVideo: $("wait-video"),
+        waitDetectorBadge: $("wait-detector-badge"),
+        waitStatusBanner: $("wait-status-banner"),
+        waitSubhint: $("wait-subhint"),
+        btnRetryCamWait: $("btn-retry-cam-wait"),
+
+        breakTypePill: $("break-type-pill"),
+        breakCamBar: $("break-cam-bar"),
+        breakCamFrame: $("break-cam-frame"),
+        breakVideo: $("break-video"),
+        breakCamStatus: $("break-cam-status"),
+        breakCamSub: $("break-cam-sub"),
+        breakRing: $("break-ring"),
+        breakTimer: $("break-timer"),
+        breakSubLabel: $("break-sub-label"),
+        breakNotesList: $("break-notes-list"),
+        breakNotesEmpty: $("break-notes-empty"),
+        btnClearNotes: $("btn-clear-notes"),
+
+        btnOpenSettings: $("btn-open-settings"),
+        pinModal: $("pin-modal"),
+        btnClosePin: $("btn-close-pin"),
+        pinDots: $("pin-dots"),
+        pinError: $("pin-error"),
+        pinKeypad: $("pin-keypad"),
+
+        settingsModal: $("settings-modal"),
+        btnCloseSettings: $("btn-close-settings"),
+        setWorkMin: $("set-work-min"),
+        setShortMin: $("set-short-min"),
+        setLongMin: $("set-long-min"),
+        setCycles: $("set-cycles"),
+        setCamEnabled: $("set-cam-enabled"),
+        setLeaveDelay: $("set-leave-delay"),
+        setSoundMode: $("set-sound-mode"),
+        setVoiceGender: $("set-voice-gender"),
+        btnTestSound: $("btn-test-sound"),
+        setNewPin: $("set-new-pin"),
+        btnSavePin: $("btn-save-pin"),
+        pinChangeMsg: $("pin-change-msg"),
+        statCycles: $("stat-cycles"),
+        statMinutes: $("stat-minutes"),
+        btnResetStats: $("btn-reset-stats"),
+        btnForceReset: $("btn-force-reset"),
+
+        analysisCanvas: $("analysis-canvas")
+      };
+
+      const analysisCtx = els.analysisCanvas.getContext("2d", { willReadFrequently: true });
+
+      // Init rings
+      [els.workRing, els.breakRing].forEach((ring) => {
+        ring.style.strokeDasharray = `${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`;
+        ring.style.strokeDashoffset = "0";
+      });
+
+      /* =========================
+       *  Persistence & Daily Reset
+       * ========================= */
+      function loadState() {
+        const base = createInitialState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          const merged = {
+            ...base,
+            ...parsed,
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            dailyStats: { ...base.dailyStats, ...(parsed.dailyStats || {}) },
+            notes: Array.isArray(parsed.notes) ? parsed.notes : []
+          };
+          // Reset daily stats if date changed
+          if (merged.dailyStats.date !== getTodayKey()) {
+            merged.dailyStats = {
+              date: getTodayKey(),
+              completedCycles: 0,
+              focusMinutes: 0
+            };
+          }
+          return merged;
+        } catch (e) {
+          return base;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function ensureTodayStats() {
+        const today = getTodayKey();
+        if (state.dailyStats.date !== today) {
+          state.dailyStats = {
+            date: today,
+            completedCycles: 0,
+            focusMinutes: 0
+          };
+          saveState();
+        }
+      }
+
+      /* =========================
+       *  Themes
+       * ========================= */
+      function applyTheme(themeName) {
+        const valid = ["notebook", "focus", "mint"].includes(themeName) ? themeName : "notebook";
+        state.theme = valid;
+        document.documentElement.setAttribute("data-theme", valid);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute("content", valid === "focus" ? "#16181D" : valid === "mint" ? "#EDF3EE" : "#F7F5F0");
+        }
+        els.themeBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-theme-btn") === valid);
+        });
+        saveState();
+      }
+
+      /* =========================
+       *  Wake Lock API
+       * ========================= */
+      async function requestWakeLock() {
+        if (!("wakeLock" in navigator)) return;
+        if (document.visibilityState !== "visible") return;
+        if (state.phase === "prep") return;
+        try {
+          if (wakeLockSentinel && !wakeLockSentinel.released) return;
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+          });
+        } catch (e) {
+          // Silently ignore if denied by OS / battery saver
+        }
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (e) {
+          wakeLockSentinel = null;
+        }
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          if (state.phase !== "prep") {
+            requestWakeLock();
+            reconcileTimerOnResume();
+          }
+        }
+      });
+
+      /* =========================
+       *  Web Audio & SpeechSynthesis
+       * ========================= */
+      function unlockAudioAndSpeech() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!audioCtx) {
+              audioCtx = new AC();
+            }
+            if (audioCtx.state === "suspended") {
+              audioCtx.resume();
+            }
+            // Silent buffer unlock for Android Chrome
+            const buffer = audioCtx.createBuffer(1, 1, 22050);
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioCtx.destination);
+            source.start(0);
+          }
+        } catch (e) {}
+
+        if ("speechSynthesis" in window && !speechUnlocked) {
+          try {
+            loadVoices();
+            window.speechSynthesis.cancel();
+            const primer = new SpeechSynthesisUtterance(" ");
+            primer.volume = 0;
+            primer.lang = "ru-RU";
+            window.speechSynthesis.speak(primer);
+            speechUnlocked = true;
+          } catch (e) {}
+        }
+      }
+
+      function loadVoices() {
+        if (!("speechSynthesis" in window)) return;
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+
+      if ("speechSynthesis" in window) {
+        loadVoices();
+        window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+      }
+
+      function pickRussianVoice(gender) {
+        loadVoices();
+        const ruVoices = availableVoices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("ru"));
+        if (!ruVoices.length) return null;
+
+        const femaleRe = /irina|svetlana|milena|elena|katya|tatyana|anna|marina|olga|female|жен|dfc|rue|ruk/i;
+        const maleRe = /pavel|dmitr|yuri|maxim|aleksandr|alexander|nikolai|ivan|male|муж|dfl|ruf|rum/i;
+        const targetRe = gender === "female" ? femaleRe : maleRe;
+
+        const matched = ruVoices.find((v) => targetRe.test(`${v.name} ${v.voiceURI}`));
+        if (matched) return matched;
+
+        // If system has multiple RU voices but no explicit keyword, pick deterministically
+        if (ruVoices.length >= 2) {
+          return gender === "female" ? ruVoices[0] : ruVoices[1];
+        }
+        return ruVoices[0];
+      }
+
+      function playTone(freq, startOffset, duration, type = "sine", peakGain = 0.25) {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.03);
+      }
+
+      function playChime() {
+        // Gentle harmonic arpeggio (C5 - E5 - G5 - C6)
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          playTone(f, idx * 0.13, 0.75, "sine", 0.22);
+          playTone(f * 2, idx * 0.13, 0.45, "triangle", 0.06);
+        });
+      }
+
+      function playAlarm() {
+        // Rhythmic persistent alarm (3 double pulses)
+        for (let i = 0; i < 3; i++) {
+          const base = i * 0.55;
+          playTone(880, base, 0.16, "triangle", 0.26);
+          playTone(1174.66, base + 0.02, 0.16, "sine", 0.16);
+          playTone(880, base + 0.22, 0.18, "triangle", 0.26);
+          playTone(1174.66, base + 0.24, 0.18, "sine", 0.16);
+        }
+      }
+
+      function playSoftDing() {
+        playTone(783.99, 0, 0.55, "sine", 0.24);
+        playTone(1567.98, 0, 0.35, "sine", 0.08);
+      }
+
+      function speakText(text) {
+        if (!("speechSynthesis" in window)) return;
+        try {
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = "ru-RU";
+          utt.rate = 0.95;
+          utt.pitch = state.settings.voiceGender === "female" ? 1.15 : 0.72;
+          const voice = pickRussianVoice(state.settings.voiceGender);
+          if (voice) utt.voice = voice;
+
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+            setTimeout(() => window.speechSynthesis.speak(utt), 60);
+          } else {
+            window.speechSynthesis.speak(utt);
+          }
+        } catch (e) {}
+      }
+
+      function triggerNotification(eventType) {
+        const mode = state.settings.soundMode;
+        if (mode === "chime") {
+          playChime();
+          return;
+        }
+        if (mode === "alarm") {
+          playAlarm();
+          return;
+        }
+        // Voice + soft ding
+        playSoftDing();
+        let text = "";
+        if (eventType === "work_end_cam") {
+          text = "Время вышло. Встань из-за стола, чтобы начался перерыв";
+        } else if (eventType === "break_start") {
+          text = "Перерыв начался. Отдохни от экрана";
+        } else if (eventType === "break_end") {
+          text = "Перерыв окончен. Пора возвращаться к урокам";
+        } else if (eventType === "test") {
+          text = "Проверка звука. Перерыв начался. Отдохни от экрана";
+        }
+        if (text) {
+          setTimeout(() => speakText(text), 320);
+        }
+      }
+
+      /* =========================
+       *  Formatting Helpers
+       * ========================= */
+      function formatMMSS(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function pluralMinutes(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return `${n} минуту`;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} минуты`;
+        return `${n} минут`;
+      }
+
+      function setRingProgress(ringEl, remainingMs, totalMs) {
+        if (!totalMs || totalMs <= 0) {
+          ringEl.style.strokeDashoffset = "0";
+          return;
+        }
+        const ratio = Math.max(0, Math.min(1, remainingMs / totalMs));
+        const offset = RING_CIRCUMFERENCE * (1 - ratio);
+        ringEl.style.strokeDashoffset = String(offset);
+      }
+
+      /* =========================
+       *  Camera & Local Detection
+       * ========================= */
+      function ensureBlazeFaceLoading() {
+        if (blazeModel || blazeFailed || blazeLoadingPromise) return blazeLoadingPromise;
+
+        const loadScript = (src) =>
+          new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = src;
+            s.async = true;
+            s.crossOrigin = "anonymous";
+            const timer = setTimeout(() => reject(new Error("CDN timeout")), 7000);
+            s.onload = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+            s.onerror = () => {
+              clearTimeout(timer);
+              reject(new Error("Script load error"));
+            };
+            document.head.appendChild(s);
+          });
+
+        blazeLoadingPromise = (async () => {
+          try {
+            if (!window.tf) {
+              await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js");
+            }
+            if (!window.blazeface) {
+              await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/blazeface@0.1.0/dist/blazeface.min.js");
+            }
+            if (window.blazeface) {
+              blazeModel = await window.blazeface.load();
+              updateDetectorBadge();
+              return blazeModel;
+            }
+          } catch (e) {
+            blazeFailed = true;
+            updateDetectorBadge();
+          }
+          return null;
+        })();
+
+        return blazeLoadingPromise;
+      }
+
+      function updateDetectorBadge() {
+        if (!els.waitDetectorBadge) return;
+        if (!mediaStream) {
+          els.waitDetectorBadge.textContent = "Камера не активна";
+          return;
+        }
+        els.waitDetectorBadge.textContent = blazeModel
+          ? "ИИ-детектор лица активен"
+          : blazeFailed
+            ? "Локальный анализ кадра"
+            : "Локальный анализ (загрузка ИИ...)";
+      }
+
+      async function startCamera(targetVideoEl) {
+        stopCamera();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Браузер не поддерживает доступ к камере (нужен HTTPS)");
+        }
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user",
+            width: { ideal: 320 },
+            height: { ideal: 240 }
+          },
+          audio: false
+        });
+        targetVideoEl.srcObject = mediaStream;
+        await targetVideoEl.play().catch(() => {});
+        prevFrameLuma = null;
+        emptyDeskSignature = null;
+        ensureBlazeFaceLoading();
+        updateDetectorBadge();
+      }
+
+      function stopCamera() {
+        if (detectIntervalId) {
+          clearInterval(detectIntervalId);
+          detectIntervalId = null;
+        }
+        camDetectBusy = false;
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((t) => t.stop());
+          mediaStream = null;
+        }
+        els.waitVideo.srcObject = null;
+        els.breakVideo.srcObject = null;
+        prevFrameLuma = null;
+      }
+
+      function analyzeCanvasFrame(videoEl) {
+        if (!videoEl || videoEl.readyState < 2 || videoEl.videoWidth === 0) {
+          return { ready: false };
+        }
+        const w = els.analysisCanvas.width;
+        const h = els.analysisCanvas.height;
+        analysisCtx.drawImage(videoEl, 0, 0, w, h);
+        const img = analysisCtx.getImageData(0, 0, w, h).data;
+        const n = w * h;
+        const lumaArr = new Float32Array(n);
+
+        let sumLuma = 0;
+        let skinCount = 0;
+        let centerPixels = 0;
+        let centerMotion = 0;
+        let totalMotion = 0;
+
+        const cxMin = Math.floor(w * 0.2);
+        const cxMax = Math.floor(w * 0.8);
+        const cyMin = Math.floor(h * 0.1);
+        const cyMax = Math.floor(h * 0.9);
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = y * w + x;
+            const p = idx * 4;
+            const r = img[p];
+            const g = img[p + 1];
+            const b = img[p + 2];
+            const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+            lumaArr[idx] = luma;
+            sumLuma += luma;
+
+            const inCenter = x >= cxMin && x <= cxMax && y >= cyMin && y <= cyMax;
+            if (inCenter) {
+              centerPixels++;
+              // YCbCr skin-tone heuristic
+              const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+              const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+              if (luma > 40 && cb >= 77 && cb <= 129 && cr >= 132 && cr <= 175) {
+                skinCount++;
+              }
+            }
+
+            if (prevFrameLuma) {
+              const diff = Math.abs(luma - prevFrameLuma[idx]);
+              if (diff > 18) {
+                totalMotion++;
+                if (inCenter) centerMotion++;
+              }
+            }
+          }
+        }
+
+        const meanLuma = sumLuma / n;
+        let varSum = 0;
+        let edgeSum = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = y * w + x;
+            const d = lumaArr[idx] - meanLuma;
+            varSum += d * d;
+            if (x > 0 && y > 0 && x >= cxMin && x <= cxMax && y >= cyMin && y <= cyMax) {
+              edgeSum += Math.abs(lumaArr[idx] - lumaArr[idx - 1]) + Math.abs(lumaArr[idx] - lumaArr[idx - w]);
+            }
+          }
+        }
+        const stdDev = Math.sqrt(varSum / n);
+        const skinRatio = centerPixels ? skinCount / centerPixels : 0;
+        const motionRatio = prevFrameLuma ? totalMotion / n : 0;
+        const edgeAvg = centerPixels ? edgeSum / centerPixels : 0;
+
+        // Compare against empty desk signature if captured
+        let bgDiffRatio = 0;
+        if (emptyDeskSignature) {
+          let changed = 0;
+          for (let i = 0; i < n; i++) {
+            if (Math.abs(lumaArr[i] - emptyDeskSignature[i]) > 24) changed++;
+          }
+          bgDiffRatio = changed / n;
+        }
+
+        prevFrameLuma = lumaArr;
+
+        // Occlusion / darkness protection
+        const isOccluded = meanLuma < 20 || stdDev < 7.5;
+
+        return {
+          ready: true,
+          meanLuma,
+          stdDev,
+          skinRatio,
+          motionRatio,
+          edgeAvg,
+          bgDiffRatio,
+          lumaArr,
+          isOccluded
+        };
+      }
+
+      async function detectPresence(videoEl, phaseMode) {
+        const frame = analyzeCanvasFrame(videoEl);
+        if (!frame.ready) return { status: "init" };
+        if (frame.isOccluded) return { status: "occluded", frame };
+
+        // Primary: BlazeFace local neural detector
+        if (blazeModel) {
+          try {
+            const preds = await blazeModel.estimateFaces(videoEl, false);
+            const hasFace = Array.isArray(preds) && preds.some((p) => {
+              const prob = Array.isArray(p.probability) ? p.probability[0] : p.probability;
+              return prob === undefined || prob >= 0.55;
+            });
+            return { status: hasFace ? "present" : "absent", frame };
+          } catch (e) {
+            // Fall through to canvas heuristic on transient error
+          }
+        }
+
+        // Fallback: Canvas heuristic (skin + motion + background diff)
+        if (phaseMode === "wait_leave") {
+          const present = frame.skinRatio > 0.045 || frame.motionRatio > 0.04;
+          return { status: present ? "present" : "absent", frame };
+        } else {
+          // Break mode: compare with empty desk snapshot captured when child left
+          if (!emptyDeskSignature) {
+            emptyDeskSignature = new Float32Array(frame.lumaArr);
+          }
+          const present =
+            frame.skinRatio > 0.05 ||
+            (frame.bgDiffRatio > 0.16 && (frame.skinRatio > 0.025 || frame.motionRatio > 0.03));
+          return { status: present ? "present" : "absent", frame };
+        }
+      }
+
+      /* =========================
+       *  Phase Transitions
+       * ========================= */
+      function showScreen(phase) {
+        Object.entries(els.screens).forEach(([key, el]) => {
+          el.classList.toggle("active", key === phase);
+        });
+      }
+
+      function renderPrepScreen() {
+        const total = state.settings.cyclesBeforeLongBreak;
+        const doneInRound = state.cycleIndex % total;
+        const currentNum = doneInRound + 1;
+
+        els.prepCycleBadge.textContent = `${currentNum} из ${total} до длинного перерыва`;
+        els.prepPromptTitle.textContent = `Что делаем эти ${pluralMinutes(state.settings.workMinutes)}?`;
+        els.standHint.classList.toggle("hidden", !state.settings.cameraEnabled);
+
+        els.prepPomoRow.innerHTML = "";
+        for (let i = 0; i < total; i++) {
+          const dot = document.createElement("div");
+          dot.className = "pomo-dot";
+          if (i < doneInRound) dot.classList.add("done");
+          else if (i === doneInRound) dot.classList.add("current");
+          dot.innerHTML = `<span class="pomo-leaf" aria-hidden="true">🍅</span>`;
+          dot.setAttribute("aria-label", i < doneInRound ? `Помидор ${i + 1} выполнен` : `Помидор ${i + 1}`);
+          els.prepPomoRow.appendChild(dot);
+        }
+
+        els.taskInput.value = state.task || "";
+        updatePrepInputState();
+      }
+
+      function updatePrepInputState() {
+        const val = els.taskInput.value;
+        els.btnClearTask.classList.toggle("visible", val.length > 0);
+        els.btnStartWork.disabled = val.trim().length < 2;
+      }
+
+      function startWorkSession() {
+        const cleanTask = els.taskInput.value.trim();
+        if (cleanTask.length < 2) return;
+
+        unlockAudioAndSpeech();
+
+        const durationMs = state.settings.workMinutes * 60 * 1000;
+        state.phase = "work";
+        state.task = cleanTask;
+        state.totalDurationMs = durationMs;
+        state.endTimestamp = Date.now() + durationMs;
+        state.breakPaused = false;
+        state.pausedRemainingMs = 0;
+        saveState();
+
+        stopCamera();
+        requestWakeLock();
+        enterWorkScreen();
+      }
+
+      function enterWorkScreen() {
+        showScreen("work");
+        els.workTaskTitle.textContent = state.task;
+        const total = state.settings.cyclesBeforeLongBreak;
+        const currentNum = (state.cycleIndex % total) + 1;
+        els.workCycleSub.textContent = `Помидор ${currentNum} из ${total}`;
+        updateParkingMeta();
+        startTimerLoop();
+      }
+
+      function handleWorkFinished() {
+        clearTimerLoop();
+        ensureTodayStats();
+        state.dailyStats.completedCycles += 1;
+        state.dailyStats.focusMinutes += state.settings.workMinutes;
+        state.isLongBreak = ((state.cycleIndex % state.settings.cyclesBeforeLongBreak) + 1) >= state.settings.cyclesBeforeLongBreak;
+
+        if (state.settings.cameraEnabled) {
+          state.phase = "wait_leave";
+          state.endTimestamp = null;
+          saveState();
+          triggerNotification("work_end_cam");
+          enterWaitLeaveScreen();
+        } else {
+          startBreakSession(true);
+        }
+      }
+
+      async function enterWaitLeaveScreen() {
+        showScreen("wait_leave");
+        requestWakeLock();
+        absentSinceMs = null;
+        lastCamStatus = "init";
+        els.btnRetryCamWait.style.display = "none";
+        setWaitBanner("init", "Включаем фронтальную камеру...", "Подожди секунду");
+
+        try {
+          await startCamera(els.waitVideo);
+          if (state.phase !== "wait_leave") return;
+          detectIntervalId = setInterval(runWaitLeaveCheck, 350);
+          runWaitLeaveCheck();
+        } catch (err) {
+          setWaitBanner(
+            "error",
+            "Не удалось включить камеру",
+            err && err.message ? err.message : "Разрешите доступ к камере в Chrome или отключите контроль в настройках"
+          );
+          els.btnRetryCamWait.style.display = "inline-flex";
+        }
+      }
+
+      function setWaitBanner(type, mainText, subText) {
+        els.waitStatusBanner.className = `status-banner ${type === "init" ? "" : type}`;
+        els.waitStatusBanner.textContent = mainText;
+        els.waitSubhint.textContent = subText || "";
+        els.waitCamFrame.className = `camera-frame${type === "present" || type === "absent" || type === "occluded" ? " status-" + type : ""}`;
+      }
+
+      async function runWaitLeaveCheck() {
+        if (camDetectBusy || state.phase !== "wait_leave") return;
+        camDetectBusy = true;
+        try {
+          const res = await detectPresence(els.waitVideo, "wait_leave");
+          if (state.phase !== "wait_leave") return;
+
+          if (res.status === "init") {
+            return;
+          }
+          if (res.status === "occluded") {
+            absentSinceMs = null;
+            setWaitBanner("occluded", "Камера закрыта! Освободи объектив", "Не закрывай камеру и не клади телефон экраном вниз");
+            return;
+          }
+          if (res.status === "present") {
+            absentSinceMs = null;
+            setWaitBanner("present", "Камера видит тебя за столом", "Встань и отойди от стола, чтобы начался перерыв");
+            return;
+          }
+
+          // Absent under normal lighting
+          if (absentSinceMs === null) {
+            absentSinceMs = Date.now();
+          }
+          const delaySec = state.settings.leaveDelaySec;
+          const elapsedSec = (Date.now() - absentSinceMs) / 1000;
+          const left = Math.max(1, Math.ceil(delaySec - elapsedSec));
+
+          if (elapsedSec >= delaySec) {
+            if (res.frame && res.frame.lumaArr) {
+              emptyDeskSignature = new Float32Array(res.frame.lumaArr);
+            }
+            startBreakSession(true);
+          } else {
+            setWaitBanner("absent", `Отлично, ты встал! Пошёл отсчёт: ${left}...`, "Не садись за стол до конца отсчёта");
+          }
+        } finally {
+          camDetectBusy = false;
+        }
+      }
+
+      function startBreakSession(shouldNotify) {
+        const mins = state.isLongBreak ? state.settings.longBreakMinutes : state.settings.shortBreakMinutes;
+        const durationMs = mins * 60 * 1000;
+        state.phase = "break";
+        state.totalDurationMs = durationMs;
+        state.endTimestamp = Date.now() + durationMs;
+        state.breakPaused = false;
+        state.pausedRemainingMs = 0;
+        saveState();
+
+        if (shouldNotify) {
+          triggerNotification("break_start");
+        }
+        enterBreakScreen();
+      }
+
+      async function enterBreakScreen() {
+        showScreen("break");
+        requestWakeLock();
+        els.breakTypePill.textContent = state.isLongBreak
+          ? "Длинный перерыв — отличный круг!"
+          : "Короткий перерыв";
+        renderBreakNotes();
+
+        if (state.settings.cameraEnabled) {
+          els.breakCamBar.classList.add("visible");
+          updateBreakCamUI(state.breakPaused ? "present" : "absent");
+          try {
+            if (!mediaStream) {
+              await startCamera(els.breakVideo);
+            } else {
+              els.breakVideo.srcObject = mediaStream;
+              await els.breakVideo.play().catch(() => {});
+            }
+            if (detectIntervalId) clearInterval(detectIntervalId);
+            detectIntervalId = setInterval(runBreakCameraCheck, 1000);
+          } catch (e) {
+            els.breakCamStatus.className = "break-cam-status occluded";
+            els.breakCamStatus.textContent = "Камера недоступна";
+            els.breakCamSub.textContent = "Отсчёт перерыва продолжается без камеры";
+          }
+        } else {
+          stopCamera();
+          els.breakCamBar.classList.remove("visible");
+        }
+
+        startTimerLoop();
+      }
+
+      function updateBreakCamUI(camState) {
+        if (camState === "occluded") {
+          els.breakCamFrame.className = "camera-frame mini status-occluded";
+          els.breakCamStatus.className = "break-cam-status occluded";
+          els.breakCamStatus.textContent = "Камера закрыта! Освободи объектив";
+          els.breakCamSub.textContent = "Отсчёт перерыва остановлен";
+          els.breakRing.classList.remove("break-mode");
+          els.breakRing.classList.add("paused-mode");
+          els.breakSubLabel.textContent = "Пауза — открой камеру";
+        } else if (camState === "present") {
+          els.breakCamFrame.className = "camera-frame mini status-present";
+          els.breakCamStatus.className = "break-cam-status paused";
+          els.breakCamStatus.textContent = "Перерыв на паузе — отдохни подальше от стола";
+          els.breakCamSub.textContent = "Отойди от стола, чтобы таймер продолжился";
+          els.breakRing.classList.remove("break-mode");
+          els.breakRing.classList.add("paused-mode");
+          els.breakSubLabel.textContent = "На паузе";
+        } else {
+          els.breakCamFrame.className = "camera-frame mini status-absent";
+          els.breakCamStatus.className = "break-cam-status ok";
+          els.breakCamStatus.textContent = "Отлично, ты отдыхаешь!";
+          els.breakCamSub.textContent = "Таймер перерыва идёт";
+          els.breakRing.classList.remove("paused-mode");
+          els.breakRing.classList.add("break-mode");
+          els.breakSubLabel.textContent = "Отдых от экрана";
+        }
+      }
+
+      async function runBreakCameraCheck() {
+        if (camDetectBusy || state.phase !== "break") return;
+        camDetectBusy = true;
+        try {
+          const res = await detectPresence(els.breakVideo, "break");
+          if (state.phase !== "break" || res.status === "init") return;
+
+          if (res.status === "present" || res.status === "occluded") {
+            if (!state.breakPaused) {
+              const rem = Math.max(0, (state.endTimestamp || Date.now()) - Date.now());
+              state.breakPaused = true;
+              state.pausedRemainingMs = rem;
+              state.endTimestamp = null;
+              saveState();
+            }
+            updateBreakCamUI(res.status);
+          } else {
+            if (state.breakPaused) {
+              const rem = Math.max(0, state.pausedRemainingMs || 0);
+              state.breakPaused = false;
+              state.endTimestamp = Date.now() + rem;
+              state.pausedRemainingMs = 0;
+              saveState();
+            }
+            updateBreakCamUI("absent");
+          }
+        } finally {
+          camDetectBusy = false;
+        }
+      }
+
+      function handleBreakFinished() {
+        clearTimerLoop();
+        stopCamera();
+        releaseWakeLock();
+
+        if (state.isLongBreak) {
+          state.cycleIndex = 0;
+        } else {
+          state.cycleIndex = (state.cycleIndex + 1) % state.settings.cyclesBeforeLongBreak;
+        }
+        state.isLongBreak = false;
+        state.phase = "prep";
+        state.task = "";
+        state.endTimestamp = null;
+        state.totalDurationMs = 0;
+        state.breakPaused = false;
+        state.pausedRemainingMs = 0;
+        saveState();
+
+        triggerNotification("break_end");
+        showScreen("prep");
+        renderPrepScreen();
+      }
+
+      /* =========================
+       *  Timer Loop & Reload Recovery
+       * ========================= */
+      function clearTimerLoop() {
+        if (timerTickId) {
+          clearInterval(timerTickId);
+          timerTickId = null;
+        }
+      }
+
+      function startTimerLoop() {
+        clearTimerLoop();
+        updateTimerTick();
+        timerTickId = setInterval(updateTimerTick, 250);
+      }
+
+      function updateTimerTick() {
+        if (state.phase === "work") {
+          const rem = (state.endTimestamp || 0) - Date.now();
+          if (rem <= 0) {
+            els.workTimer.textContent = "00:00";
+            setRingProgress(els.workRing, 0, state.totalDurationMs);
+            handleWorkFinished();
+            return;
+          }
+          els.workTimer.textContent = formatMMSS(rem);
+          setRingProgress(els.workRing, rem, state.totalDurationMs);
+        } else if (state.phase === "break") {
+          const rem = state.breakPaused
+            ? (state.pausedRemainingMs || 0)
+            : ((state.endTimestamp || 0) - Date.now());
+          if (!state.breakPaused && rem <= 0) {
+            els.breakTimer.textContent = "00:00";
+            setRingProgress(els.breakRing, 0, state.totalDurationMs);
+            handleBreakFinished();
+            return;
+          }
+          els.breakTimer.textContent = formatMMSS(rem);
+          setRingProgress(els.breakRing, rem, state.totalDurationMs);
+        }
+      }
+
+      function reconcileTimerOnResume() {
+        if (state.phase === "work" && state.endTimestamp && Date.now() >= state.endTimestamp) {
+          handleWorkFinished();
+        } else if (state.phase === "break" && !state.breakPaused && state.endTimestamp && Date.now() >= state.endTimestamp) {
+          handleBreakFinished();
+        } else {
+          updateTimerTick();
+        }
+      }
+
+      function restoreFromSavedState() {
+        applyTheme(state.theme);
+        if (state.phase === "work") {
+          if (state.endTimestamp && Date.now() < state.endTimestamp) {
+            enterWorkScreen();
+            requestWakeLock();
+          } else {
+            // Work ended while tab was closed
+            ensureTodayStats();
+            state.dailyStats.completedCycles += 1;
+            state.dailyStats.focusMinutes += state.settings.workMinutes;
+            state.isLongBreak = ((state.cycleIndex % state.settings.cyclesBeforeLongBreak) + 1) >= state.settings.cyclesBeforeLongBreak;
+
+            if (state.settings.cameraEnabled) {
+              state.phase = "wait_leave";
+              state.endTimestamp = null;
+              saveState();
+              enterWaitLeaveScreen();
+            } else {
+              // Check if break also expired while closed
+              const breakMs = (state.isLongBreak ? state.settings.longBreakMinutes : state.settings.shortBreakMinutes) * 60 * 1000;
+              const elapsedSinceWorkEnd = Date.now() - (state.endTimestamp || Date.now());
+              if (elapsedSinceWorkEnd < breakMs) {
+                state.phase = "break";
+                state.totalDurationMs = breakMs;
+                state.endTimestamp = (state.endTimestamp || Date.now()) + breakMs;
+                saveState();
+                enterBreakScreen();
+              } else {
+                handleBreakFinished();
+              }
+            }
+          }
+        } else if (state.phase === "wait_leave") {
+          enterWaitLeaveScreen();
+        } else if (state.phase === "break") {
+          if (state.breakPaused || (state.endTimestamp && Date.now() < state.endTimestamp)) {
+            enterBreakScreen();
+          } else {
+            handleBreakFinished();
+          }
+        } else {
+          state.phase = "prep";
+          showScreen("prep");
+          renderPrepScreen();
+        }
+      }
+
+      /* =========================
+       *  Thought Parking Notes
+       * ========================= */
+      function updateParkingMeta() {
+        els.parkingCount.textContent = `На перерыв записано: ${state.notes.length}`;
+      }
+
+      function addParkingNote(text) {
+        const clean = text.trim();
+        if (!clean) return;
+        state.notes.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          text: clean,
+          done: false
+        });
+        saveState();
+        els.parkingInput.value = "";
+        els.parkingAddBtn.disabled = true;
+        updateParkingMeta();
+        els.parkingToast.classList.add("show");
+        setTimeout(() => els.parkingToast.classList.remove("show"), 1600);
+      }
+
+      function renderBreakNotes() {
+        els.breakNotesList.innerHTML = "";
+        const hasNotes = state.notes.length > 0;
+        els.breakNotesEmpty.style.display = hasNotes ? "none" : "block";
+        els.btnClearNotes.style.display = hasNotes ? "inline-block" : "none";
+
+        state.notes.forEach((note) => {
+          const li = document.createElement("li");
+          li.className = `note-item${note.done ? " done" : ""}`;
+
+          const checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.className = "note-check";
+          checkBtn.textContent = note.done ? "✓" : "";
+          checkBtn.setAttribute("aria-label", note.done ? "Снять отметку" : "Отметить выполненным");
+          checkBtn.addEventListener("click", () => {
+            note.done = !note.done;
+            saveState();
+            renderBreakNotes();
+          });
+
+          const span = document.createElement("span");
+          span.className = "note-text";
+          span.textContent = note.text;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "note-del";
+          delBtn.innerHTML = "&times;";
+          delBtn.setAttribute("aria-label", "Удалить заметку");
+          delBtn.addEventListener("click", () => {
+            state.notes = state.notes.filter((n) => n.id !== note.id);
+            saveState();
+            renderBreakNotes();
+          });
+
+          li.append(checkBtn, span, delBtn);
+          els.breakNotesList.appendChild(li);
+        });
+      }
+
+      /* =========================
+       *  Parent PIN & Settings
+       * ========================= */
+      let pinBuffer = "";
+
+      function openPinModal() {
+        pinBuffer = "";
+        els.pinError.textContent = "";
+        renderPinDots();
+        els.pinModal.classList.add("open");
+      }
+
+      function closePinModal() {
+        els.pinModal.classList.remove("open");
+        pinBuffer = "";
+      }
+
+      function renderPinDots() {
+        const dots = els.pinDots.querySelectorAll(".pin-dot");
+        dots.forEach((d, idx) => d.classList.toggle("filled", idx < pinBuffer.length));
+      }
+
+      function handlePinKey(key) {
+        if (key === "cancel") {
+          closePinModal();
+          return;
+        }
+        if (key === "back") {
+          pinBuffer = pinBuffer.slice(0, -1);
+          els.pinError.textContent = "";
+          renderPinDots();
+          return;
+        }
+        if (/^\d$/.test(key) && pinBuffer.length < 4) {
+          pinBuffer += key;
+          els.pinError.textContent = "";
+          renderPinDots();
+          if (pinBuffer.length === 4) {
+            if (pinBuffer === state.settings.pin) {
+              setTimeout(() => {
+                closePinModal();
+                openSettingsModal();
+              }, 100);
+            } else {
+              els.pinError.textContent = "Неверный PIN-код";
+              els.pinDots.classList.remove("shake");
+              void els.pinDots.offsetWidth;
+              els.pinDots.classList.add("shake");
+              setTimeout(() => {
+                pinBuffer = "";
+                renderPinDots();
+              }, 420);
+            }
+          }
+        }
+      }
+
+      function openSettingsModal() {
+        ensureTodayStats();
+        const s = state.settings;
+        els.setWorkMin.value = s.workMinutes;
+        els.setShortMin.value = s.shortBreakMinutes;
+        els.setLongMin.value = s.longBreakMinutes;
+        els.setCycles.value = s.cyclesBeforeLongBreak;
+        els.setCamEnabled.checked = !!s.cameraEnabled;
+        els.setSoundMode.value = s.soundMode;
+        els.setNewPin.value = "";
+        els.pinChangeMsg.textContent = "";
+        els.pinChangeMsg.className = "feedback-msg";
+
+        els.setLeaveDelay.querySelectorAll("[data-delay]").forEach((b) => {
+          b.classList.toggle("active", Number(b.getAttribute("data-delay")) === s.leaveDelaySec);
+        });
+        els.setVoiceGender.querySelectorAll("[data-gender]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-gender") === s.voiceGender);
+        });
+
+        renderStatsInSettings();
+        els.settingsModal.classList.add("open");
+      }
+
+      function closeSettingsModal() {
+        els.settingsModal.classList.remove("open");
+        if (state.phase === "prep") {
+          renderPrepScreen();
+        }
+      }
+
+      function renderStatsInSettings() {
+        ensureTodayStats();
+        els.statCycles.textContent = String(state.dailyStats.completedCycles);
+        els.statMinutes.textContent = `${state.dailyStats.focusMinutes} мин`;
+      }
+
+      function clampInt(val, min, max, fallback) {
+        const n = parseInt(val, 10);
+        if (Number.isNaN(n)) return fallback;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function saveNumericSettings() {
+        state.settings.workMinutes = clampInt(els.setWorkMin.value, 1, 120, 25);
+        state.settings.shortBreakMinutes = clampInt(els.setShortMin.value, 1, 60, 5);
+        state.settings.longBreakMinutes = clampInt(els.setLongMin.value, 1, 90, 15);
+        state.settings.cyclesBeforeLongBreak = clampInt(els.setCycles.value, 1, 10, 4);
+        saveState();
+        if (state.phase === "prep") renderPrepScreen();
+      }
+
+      function forceResetCurrentTimer() {
+        clearTimerLoop();
+        stopCamera();
+        releaseWakeLock();
+        state.phase = "prep";
+        state.task = "";
+        state.endTimestamp = null;
+        state.totalDurationMs = 0;
+        state.breakPaused = false;
+        state.pausedRemainingMs = 0;
+        state.isLongBreak = false;
+        saveState();
+        closeSettingsModal();
+        showScreen("prep");
+        renderPrepScreen();
+      }
+
+      /* =========================
+       *  Event Bindings
+       * ========================= */
+      els.themeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyTheme(btn.getAttribute("data-theme-btn"));
+        });
+      });
+
+      els.taskInput.addEventListener("input", () => {
+        state.task = els.taskInput.value;
+        saveState();
+        updatePrepInputState();
+      });
+
+      els.taskInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !els.btnStartWork.disabled) {
+          startWorkSession();
+        }
+      });
+
+      els.btnClearTask.addEventListener("click", () => {
+        els.taskInput.value = "";
+        state.task = "";
+        saveState();
+        updatePrepInputState();
+        els.taskInput.focus();
+      });
+
+      els.btnStartWork.addEventListener("click", startWorkSession);
+
+      els.parkingInput.addEventListener("input", () => {
+        els.parkingAddBtn.disabled = els.parkingInput.value.trim().length === 0;
+      });
+
+      els.parkingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        addParkingNote(els.parkingInput.value);
+      });
+
+      els.btnRetryCamWait.addEventListener("click", () => {
+        enterWaitLeaveScreen();
+      });
+
+      els.btnClearNotes.addEventListener("click", () => {
+        state.notes = [];
+        saveState();
+        renderBreakNotes();
+      });
+
+      // PIN modal events
+      els.btnOpenSettings.addEventListener("click", openPinModal);
+      els.btnClosePin.addEventListener("click", closePinModal);
+      els.pinModal.addEventListener("click", (e) => {
+        if (e.target === els.pinModal) closePinModal();
+      });
+      els.pinKeypad.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-key]");
+        if (btn) handlePinKey(btn.getAttribute("data-key"));
+      });
+
+      // Settings modal events
+      els.btnCloseSettings.addEventListener("click", closeSettingsModal);
+      els.settingsModal.addEventListener("click", (e) => {
+        if (e.target === els.settingsModal) closeSettingsModal();
+      });
+
+      [els.setWorkMin, els.setShortMin, els.setLongMin, els.setCycles].forEach((input) => {
+        input.addEventListener("change", () => {
+          saveNumericSettings();
+          input.value =
+            input === els.setWorkMin ? state.settings.workMinutes :
+            input === els.setShortMin ? state.settings.shortBreakMinutes :
+            input === els.setLongMin ? state.settings.longBreakMinutes :
+            state.settings.cyclesBeforeLongBreak;
+        });
+      });
+
+      els.setCamEnabled.addEventListener("change", () => {
+        state.settings.cameraEnabled = els.setCamEnabled.checked;
+        saveState();
+        if (state.phase === "prep") {
+          renderPrepScreen();
+        } else if (state.phase === "wait_leave" && !state.settings.cameraEnabled) {
+          stopCamera();
+          startBreakSession(true);
+        } else if (state.phase === "break") {
+          if (!state.settings.cameraEnabled && state.breakPaused) {
+            const rem = Math.max(0, state.pausedRemainingMs || 0);
+            state.breakPaused = false;
+            state.endTimestamp = Date.now() + rem;
+            state.pausedRemainingMs = 0;
+            saveState();
+          }
+          enterBreakScreen();
+        }
+      });
+
+      els.setLeaveDelay.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-delay]");
+        if (!btn) return;
+        const val = Number(btn.getAttribute("data-delay"));
+        state.settings.leaveDelaySec = val;
+        els.setLeaveDelay.querySelectorAll("[data-delay]").forEach((b) => b.classList.toggle("active", b === btn));
+        saveState();
+      });
+
+      els.setSoundMode.addEventListener("change", () => {
+        state.settings.soundMode = els.setSoundMode.value;
+        saveState();
+      });
+
+      els.setVoiceGender.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-gender]");
+        if (!btn) return;
+        const gender = btn.getAttribute("data-gender");
+        state.settings.voiceGender = gender;
+        els.setVoiceGender.querySelectorAll("[data-gender]").forEach((b) => b.classList.toggle("active", b === btn));
+        saveState();
+      });
+
+      els.btnTestSound.addEventListener("click", () => {
+        unlockAudioAndSpeech();
+        triggerNotification("test");
+      });
+
+      els.btnSavePin.addEventListener("click", () => {
+        const val = els.setNewPin.value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          els.pinChangeMsg.textContent = "PIN должен состоять ровно из 4 цифр";
+          els.pinChangeMsg.className = "feedback-msg error";
+          return;
+        }
+        state.settings.pin = val;
+        saveState();
+        els.setNewPin.value = "";
+        els.pinChangeMsg.textContent = "Новый PIN-код сохранён ✓";
+        els.pinChangeMsg.className = "feedback-msg";
+      });
+
+      els.btnResetStats.addEventListener("click", () => {
+        state.dailyStats = {
+          date: getTodayKey(),
+          completedCycles: 0,
+          focusMinutes: 0
+        };
+        saveState();
+        renderStatsInSettings();
+      });
+
+      els.btnForceReset.addEventListener("click", forceResetCurrentTimer);
+
+      // Boot
+      restoreFromSavedState();
+    })();
+  </script>
+</body>
+</html>
