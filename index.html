@@ -1659,6 +1659,8 @@
       let absentSinceMs = null;
       let lastWaitRemindMs = 0;
       let waitRemindCount = 0;
+      let lastBreakWarnMs = 0;
+      let breakWarnCount = 0;
       let prevFrameLuma = null;
       let seatedBaselineLuma = null;
       let waitFrameCount = 0;
@@ -1910,14 +1912,16 @@
       function loadVoices() {
         if (!("speechSynthesis" in window)) return;
         availableVoices = window.speechSynthesis.getVoices() || [];
-        if (els.settingsModal && els.settingsModal.classList.contains("open")) {
-          populateVoiceSelect();
-        }
       }
 
       if ("speechSynthesis" in window) {
         loadVoices();
-        window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+        window.speechSynthesis.addEventListener("voiceschanged", () => {
+          loadVoices();
+          if (els.settingsModal && els.settingsModal.classList.contains("open")) {
+            populateVoiceSelect();
+          }
+        });
       }
 
       const FEMALE_VOICE_RE = /irina|svetlana|milena|elena|katya|tatyana|anna|marina|olga|dariya|female|жен|dfc|rue|ruf|ruk/i;
@@ -2069,13 +2073,16 @@
           const startUtterance = (useVoice) => {
             const utt = new SpeechSynthesisUtterance(text);
             utt.lang = "ru-RU";
-            utt.rate = 0.97;
+            utt.rate = 0.98;
             if (useVoice) utt.voice = useVoice;
 
-            if (useVoice && nativeGenderMatch) {
-              utt.pitch = state.settings.voiceGender === "female" ? 1.02 : 0.96;
+            if (state.settings.voiceURI && state.settings.voiceURI !== "auto") {
+              // Explicitly chosen voice: keep natural pitch 1.0 without distortion
+              utt.pitch = 1.0;
+            } else if (useVoice && nativeGenderMatch) {
+              utt.pitch = 1.0;
             } else {
-              utt.pitch = state.settings.voiceGender === "female" ? 1.08 : 0.87;
+              utt.pitch = state.settings.voiceGender === "female" ? 1.07 : 0.88;
             }
 
             utt.onstart = () => {
@@ -2132,6 +2139,10 @@
           text = "Камера закрыта. Освободи объектив и встань из-за стола";
         } else if (eventType === "break_start") {
           text = "Перерыв начался. Отдохни, разомнись и попей воды";
+        } else if (eventType === "break_warn_return") {
+          text = "Перерыв ещё не закончился! Отойди от стола и отдохни";
+        } else if (eventType === "break_warn_occluded") {
+          text = "Камера закрыта. Освободи объектив и отойди от стола";
         } else if (eventType === "break_end") {
           text = "Перерыв закончился. Пора возвращаться к урокам";
         } else if (eventType === "test") {
@@ -2686,6 +2697,8 @@
       async function enterBreakScreen() {
         showScreen("break");
         requestWakeLock();
+        lastBreakWarnMs = 0;
+        breakWarnCount = 0;
         els.breakTypePill.textContent = state.isLongBreak
           ? "Длинный перерыв — отличный круг!"
           : "Короткий перерыв";
@@ -2752,15 +2765,25 @@
           if (state.phase !== "break" || res.status === "init") return;
 
           if (res.status === "present" || res.status === "occluded") {
+            const now = Date.now();
             if (!state.breakPaused) {
-              const rem = Math.max(0, (state.endTimestamp || Date.now()) - Date.now());
+              const rem = Math.max(0, (state.endTimestamp || now) - now);
               state.breakPaused = true;
               state.pausedRemainingMs = rem;
               state.endTimestamp = null;
               saveState();
+              lastBreakWarnMs = now;
+              breakWarnCount = 1;
+              triggerNotification(res.status === "occluded" ? "break_warn_occluded" : "break_warn_return");
+            } else if (now - lastBreakWarnMs >= 20000) {
+              lastBreakWarnMs = now;
+              breakWarnCount += 1;
+              triggerNotification(res.status === "occluded" ? "break_warn_occluded" : "break_warn_return");
             }
             updateBreakCamUI(res.status);
           } else {
+            lastBreakWarnMs = 0;
+            breakWarnCount = 0;
             if (state.breakPaused) {
               const rem = Math.max(0, state.pausedRemainingMs || 0);
               state.breakPaused = false;
