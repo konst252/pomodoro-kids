@@ -1,4 +1,4 @@
-const CACHE_NAME = "pomodoro-kids-v5";
+const CACHE_NAME = "pomodoro-kids-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,10 +23,47 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function fetchWithTimeout(request, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("timeout")), ms);
+    fetch(request).then(
+      (res) => {
+        clearTimeout(timer);
+        resolve(res);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetchWithTimeout(event.request, 2500)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(async () => {
+          const cached =
+            (await caches.match(event.request, { ignoreSearch: true })) ||
+            (await caches.match("./index.html")) ||
+            (await caches.match("./"));
+          return cached || Response.error();
+        })
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)
@@ -37,6 +74,9 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request, { ignoreSearch: true });
+        return cached || Response.error();
+      })
   );
 });

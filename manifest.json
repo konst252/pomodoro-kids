@@ -5,7 +5,7 @@
   "description": "Детский таймер Помидоро для учёбы с контролем перерыва",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F7F5F0",
   "theme_color": "#3B6E8C",
