@@ -1279,6 +1279,31 @@
       flex: 1;
       min-height: 48px;
     }
+
+    .back-guard-toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .back-guard-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
   </style>
 </head>
 <body>
@@ -1662,14 +1687,17 @@
         <p style="margin-top:0;">Браузер сам не может заблокировать кнопку «Домой», но в Android есть встроенная защита — <strong>«Закрепление экрана» (Прикрепление приложения)</strong>:</p>
         <ol style="padding-left:20px;margin:10px 0;display:flex;flex-direction:column;gap:8px;">
           <li>Откройте на телефоне <strong>Настройки → Безопасность</strong> (или <strong>Конфиденциальность</strong>) → <strong>Прикрепление приложения</strong> (на Samsung: <strong>Закрепление окон</strong>).</li>
-          <li>Включите тумблер и обязательно включите <strong>«Запрашивать PIN-код / пароль перед откреплением»</strong>.</li>
+          <li>Включите тумблер и обязательно включите <strong>«Запрашивать PIN-код / пароль перед откреплением»</strong> — тогда даже зная комбинацию кнопок, ребёнок не выйдет без вашего пароля.</li>
           <li>Запустите «Помидоро», откройте список недавних приложений, нажмите на иконку браузера/приложения сверху и выберите <strong>«Закрепить»</strong>.</li>
         </ol>
-        <p style="margin-bottom:0;font-size:13px;color:var(--text-muted);">Пока окно закреплено, ребёнок не сможет свернуть таймер или открыть игры без вашего пароля от телефона. Если на вашем Android закрепление отдельного PWA-ярлыка зависает на заставке — переустановите ярлык после обновления или откройте страницу в обычном Chrome, нажмите ⛶ и закрепите сам браузер.</p>
+        <p style="margin-bottom:0;font-size:13px;color:var(--text-muted);">Кнопка «Назад» внутри урока перехватывается автоматически. Если на вашем Android при нажатии «Домой» системная подсказка всё равно мешает — используйте встроенный в телефон <strong>Детский режим</strong> (Samsung Kids / Детское пространство) или <strong>Google Family Link</strong>.</p>
       </div>
       <button type="button" id="btn-ok-pinning" class="primary-btn" style="min-height:48px;font-size:16px;">Понятно</button>
     </div>
   </div>
+
+  <!-- Back button guard toast -->
+  <div id="back-guard-toast" class="back-guard-toast" role="status" aria-live="polite"></div>
 
   <!-- Hidden canvas for local camera pixel analysis -->
   <canvas id="analysis-canvas" width="96" height="72" style="display:none;"></canvas>
@@ -1863,6 +1891,7 @@
         statExits: $("stat-exits"),
         btnResetStats: $("btn-reset-stats"),
         btnForceReset: $("btn-force-reset"),
+        backGuardToast: $("back-guard-toast"),
 
         analysisCanvas: $("analysis-canvas")
       };
@@ -2756,6 +2785,7 @@
 
         unlockAudioAndSpeech();
         enterFullscreen();
+        armBackGuard(false);
 
         // Pre-warm AI face detector silently without turning on camera
         if (state.settings.cameraEnabled) {
@@ -3610,6 +3640,82 @@
           "Да, остановить",
           forceResetCurrentTimer
         );
+      });
+
+      /* =========================
+       *  Back Button Guard (Android PWA)
+       * ========================= */
+      let backGuardArmed = !!(history.state && history.state.pomodoroGuard);
+      let backToastTimer = null;
+      let lastPrepBackMs = 0;
+
+      function showBackGuardToast(msg) {
+        if (!els.backGuardToast) return;
+        els.backGuardToast.textContent = msg;
+        els.backGuardToast.classList.add("show");
+        if (backToastTimer) clearTimeout(backToastTimer);
+        backToastTimer = setTimeout(() => {
+          els.backGuardToast.classList.remove("show");
+        }, 2200);
+      }
+
+      function armBackGuard(force) {
+        try {
+          if (!force && backGuardArmed && history.state && history.state.pomodoroGuard) return;
+          history.pushState({ pomodoroGuard: true, ts: Date.now() }, "");
+          backGuardArmed = true;
+        } catch (e) {}
+      }
+
+      // Ensure user-activated history entry exists on interaction
+      document.addEventListener("pointerdown", () => armBackGuard(false), { passive: true });
+      document.addEventListener("keydown", () => armBackGuard(false), { passive: true });
+
+      window.addEventListener("popstate", () => {
+        backGuardArmed = false;
+
+        // 1. Close topmost open modal if any
+        if (els.confirmModal.classList.contains("open")) {
+          closeConfirmModal();
+          armBackGuard(true);
+          return;
+        }
+        if (els.pinningModal.classList.contains("open")) {
+          els.pinningModal.classList.remove("open");
+          armBackGuard(true);
+          return;
+        }
+        if (els.installModal.classList.contains("open")) {
+          els.installModal.classList.remove("open");
+          armBackGuard(true);
+          return;
+        }
+        if (els.settingsModal.classList.contains("open")) {
+          closeSettingsModal();
+          armBackGuard(true);
+          return;
+        }
+        if (els.pinModal.classList.contains("open")) {
+          closePinModal();
+          armBackGuard(true);
+          return;
+        }
+
+        // 2. Block exit during active phases (prevents Android WebAPK splash freeze & unpin toast)
+        if (state.phase !== "prep") {
+          armBackGuard(true);
+          showBackGuardToast("Кнопка «Назад» отключена во время занятия");
+          return;
+        }
+
+        // 3. On prep screen: allow exit on double back press within 2 seconds
+        const now = Date.now();
+        if (now - lastPrepBackMs < 2000) {
+          return;
+        }
+        lastPrepBackMs = now;
+        armBackGuard(true);
+        showBackGuardToast("Нажмите «Назад» ещё раз для выхода");
       });
 
       // Boot
