@@ -1246,6 +1246,39 @@
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
     }
+
+    .focus-guard-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--warn-soft);
+      border: 1.5px solid var(--warn);
+      color: var(--warn);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .focus-guard-banner.visible {
+      display: flex;
+    }
+
+    .stat-tile.full {
+      grid-column: span 2;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-actions > button {
+      flex: 1;
+      min-height: 48px;
+    }
   </style>
 </head>
 <body>
@@ -1324,6 +1357,11 @@
       <div class="pinned-task">
         <div class="pinned-label">Сейчас в фокусе</div>
         <div class="pinned-text" id="work-task-title"></div>
+      </div>
+
+      <div id="work-guard-banner" class="focus-guard-banner" role="alert">
+        <span id="work-guard-text"></span>
+        <button type="button" id="btn-close-guard" class="note-del" style="color:inherit;" aria-label="Скрыть">&times;</button>
       </div>
 
       <div class="timer-stage">
@@ -1493,6 +1531,14 @@
             <button type="button" class="seg-btn" data-delay="10">10 сек</button>
           </div>
         </div>
+        <div class="toggle-row">
+          <span class="toggle-title">Контроль выхода из приложения</span>
+          <label class="switch">
+            <input type="checkbox" id="set-focus-guard" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button type="button" id="btn-open-pinning" class="secondary-btn">🔒 Как заблокировать выход на Android</button>
       </div>
 
       <!-- Sound & Voice -->
@@ -1554,6 +1600,10 @@
             <div class="stat-val" id="stat-minutes">0 мин</div>
             <div class="stat-lbl">Время фокуса</div>
           </div>
+          <div class="stat-tile full">
+            <div class="stat-val" id="stat-exits">0</div>
+            <div class="stat-lbl">Выходов из приложения во время урока</div>
+          </div>
         </div>
         <button type="button" id="btn-reset-stats" class="secondary-btn">Сбросить статистику за сегодня</button>
       </div>
@@ -1586,6 +1636,41 @@
     </div>
   </div>
 
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" style="z-index:120;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirm-modal-title">Подтверждение</h2>
+        <button type="button" id="btn-close-confirm" class="modal-close" aria-label="Закрыть">&times;</button>
+      </div>
+      <div id="confirm-modal-text" style="font-size:15px;line-height:1.5;color:var(--text);"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="secondary-btn">Отмена</button>
+        <button type="button" id="btn-confirm-ok" class="danger-btn">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android Screen Pinning Guide Modal -->
+  <div id="pinning-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinning-modal-title" style="z-index:120;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title" id="pinning-modal-title">Блокировка выхода на Android</h2>
+        <button type="button" id="btn-close-pinning" class="modal-close" aria-label="Закрыть">&times;</button>
+      </div>
+      <div style="font-size:15px;line-height:1.5;color:var(--text);">
+        <p style="margin-top:0;">Браузер сам не может заблокировать кнопку «Домой», но в Android есть встроенная защита — <strong>«Закрепление экрана» (Прикрепление приложения)</strong>:</p>
+        <ol style="padding-left:20px;margin:10px 0;display:flex;flex-direction:column;gap:8px;">
+          <li>Откройте на телефоне <strong>Настройки → Безопасность</strong> (или <strong>Конфиденциальность</strong>) → <strong>Прикрепление приложения</strong> (на Samsung: <strong>Закрепление окон</strong>).</li>
+          <li>Включите тумблер и обязательно включите <strong>«Запрашивать PIN-код / пароль перед откреплением»</strong>.</li>
+          <li>Запустите «Помидоро», откройте список недавних приложений, нажмите на иконку браузера/приложения сверху и выберите <strong>«Закрепить»</strong>.</li>
+        </ol>
+        <p style="margin-bottom:0;font-size:13px;color:var(--text-muted);">Пока окно закреплено, ребёнок не сможет свернуть таймер или открыть игры без вашего пароля от телефона. Дополнительно в настройках включён «Контроль выхода из приложения»: если не закреплять экран, таймер всё равно ставится на паузу и считает отвлечения.</p>
+      </div>
+      <button type="button" id="btn-ok-pinning" class="primary-btn" style="min-height:48px;font-size:16px;">Понятно</button>
+    </div>
+  </div>
+
   <!-- Hidden canvas for local camera pixel analysis -->
   <canvas id="analysis-canvas" width="96" height="72" style="display:none;"></canvas>
 
@@ -1604,6 +1689,7 @@
         cyclesBeforeLongBreak: 4,
         cameraEnabled: true,
         leaveDelaySec: 5,
+        focusGuardEnabled: true,
         soundMode: "voice", // "chime" | "alarm" | "voice"
         voiceGender: "female", // "female" | "male"
         voiceURI: "auto",
@@ -1627,6 +1713,8 @@
           isLongBreak: false,
           endTimestamp: null,
           totalDurationMs: 0,
+          workPaused: false,
+          workHiddenAtMs: null,
           breakPaused: false,
           pausedRemainingMs: 0,
           notes: [],
@@ -1634,7 +1722,9 @@
           dailyStats: {
             date: getTodayKey(),
             completedCycles: 0,
-            focusMinutes: 0
+            focusMinutes: 0,
+            exitCount: 0,
+            exitSeconds: 0
           }
         };
       }
@@ -1696,6 +1786,9 @@
         standHint: $("stand-hint"),
 
         workTaskTitle: $("work-task-title"),
+        workGuardBanner: $("work-guard-banner"),
+        workGuardText: $("work-guard-text"),
+        btnCloseGuard: $("btn-close-guard"),
         workRing: $("work-ring"),
         workTimer: $("work-timer"),
         workCycleSub: $("work-cycle-sub"),
@@ -1740,6 +1833,17 @@
         setCycles: $("set-cycles"),
         setCamEnabled: $("set-cam-enabled"),
         setLeaveDelay: $("set-leave-delay"),
+        setFocusGuard: $("set-focus-guard"),
+        btnOpenPinning: $("btn-open-pinning"),
+        pinningModal: $("pinning-modal"),
+        btnClosePinning: $("btn-close-pinning"),
+        btnOkPinning: $("btn-ok-pinning"),
+        confirmModal: $("confirm-modal"),
+        confirmModalTitle: $("confirm-modal-title"),
+        confirmModalText: $("confirm-modal-text"),
+        btnCloseConfirm: $("btn-close-confirm"),
+        btnConfirmCancel: $("btn-confirm-cancel"),
+        btnConfirmOk: $("btn-confirm-ok"),
         setSoundMode: $("set-sound-mode"),
         setVoiceGender: $("set-voice-gender"),
         setVoiceUri: $("set-voice-uri"),
@@ -1756,6 +1860,7 @@
         pinChangeMsg: $("pin-change-msg"),
         statCycles: $("stat-cycles"),
         statMinutes: $("stat-minutes"),
+        statExits: $("stat-exits"),
         btnResetStats: $("btn-reset-stats"),
         btnForceReset: $("btn-force-reset"),
 
@@ -1791,8 +1896,11 @@
             merged.dailyStats = {
               date: getTodayKey(),
               completedCycles: 0,
-              focusMinutes: 0
+              focusMinutes: 0,
+              exitCount: 0,
+              exitSeconds: 0
             };
+            merged.cycleIndex = 0;
           }
           return merged;
         } catch (e) {
@@ -1814,8 +1922,11 @@
           state.dailyStats = {
             date: today,
             completedCycles: 0,
-            focusMinutes: 0
+            focusMinutes: 0,
+            exitCount: 0,
+            exitSeconds: 0
           };
+          state.cycleIndex = 0;
           saveState();
         }
       }
@@ -1866,14 +1977,61 @@
         }
       }
 
+      function handleAppHiddenDuringWork() {
+        if (state.phase !== "work" || !state.settings.focusGuardEnabled || state.workPaused) return;
+        const now = Date.now();
+        state.workPaused = true;
+        state.pausedRemainingMs = Math.max(0, (state.endTimestamp || now) - now);
+        state.workHiddenAtMs = now;
+        state.endTimestamp = null;
+        saveState();
+      }
+
+      function handleAppVisibleDuringWork() {
+        if (state.phase !== "work" || !state.workPaused) return;
+        const now = Date.now();
+        const awayMs = state.workHiddenAtMs ? (now - state.workHiddenAtMs) : 0;
+        const rem = Math.max(0, state.pausedRemainingMs || 0);
+
+        state.workPaused = false;
+        state.endTimestamp = now + rem;
+        state.pausedRemainingMs = 0;
+        state.workHiddenAtMs = null;
+
+        if (awayMs >= 2000) {
+          ensureTodayStats();
+          const awaySec = Math.max(2, Math.round(awayMs / 1000));
+          state.dailyStats.exitCount = (state.dailyStats.exitCount || 0) + 1;
+          state.dailyStats.exitSeconds = (state.dailyStats.exitSeconds || 0) + awaySec;
+          showWorkGuardBanner(`Выход из приложения (${awaySec} сек) — таймер был на паузе! Оставайся в уроке.`);
+          triggerNotification("work_return_warn");
+        }
+        saveState();
+      }
+
+      function showWorkGuardBanner(msg) {
+        if (!els.workGuardBanner || !els.workGuardText) return;
+        els.workGuardText.textContent = msg;
+        els.workGuardBanner.classList.add("visible");
+      }
+
+      function hideWorkGuardBanner() {
+        if (els.workGuardBanner) els.workGuardBanner.classList.remove("visible");
+      }
+
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
+        if (document.visibilityState === "hidden") {
+          handleAppHiddenDuringWork();
+        } else if (document.visibilityState === "visible") {
           if (state.phase !== "prep") {
+            handleAppVisibleDuringWork();
             requestWakeLock();
             reconcileTimerOnResume();
           }
         }
       });
+
+      window.addEventListener("pagehide", handleAppHiddenDuringWork);
 
       /* =========================
        *  Web Audio & SpeechSynthesis
@@ -2158,6 +2316,8 @@
           text = "Камера закрыта. Открой объектив и отойди от стола.";
         } else if (eventType === "break_end") {
           text = "Перерыв завершён! Пора возвращаться к урокам.";
+        } else if (eventType === "work_return_warn") {
+          text = "Ты вышел из приложения! Урок был на паузе, продолжай заниматься.";
         } else if (eventType === "test") {
           text = "Проверка звука. Время вышло, пора встать из-за стола и немного отдохнуть.";
         }
@@ -2607,10 +2767,13 @@
         state.task = cleanTask;
         state.totalDurationMs = durationMs;
         state.endTimestamp = Date.now() + durationMs;
+        state.workPaused = false;
+        state.workHiddenAtMs = null;
         state.breakPaused = false;
         state.pausedRemainingMs = 0;
         saveState();
 
+        hideWorkGuardBanner();
         stopCamera();
         requestWakeLock();
         enterWorkScreen();
@@ -2905,8 +3068,10 @@
 
       function updateTimerTick() {
         if (state.phase === "work") {
-          const rem = (state.endTimestamp || 0) - Date.now();
-          if (rem <= 0) {
+          const rem = state.workPaused
+            ? (state.pausedRemainingMs || 0)
+            : ((state.endTimestamp || 0) - Date.now());
+          if (!state.workPaused && rem <= 0) {
             els.workTimer.textContent = "00:00";
             setRingProgress(els.workRing, 0, state.totalDurationMs);
             handleWorkFinished();
@@ -2930,7 +3095,7 @@
       }
 
       function reconcileTimerOnResume() {
-        if (state.phase === "work" && state.endTimestamp && Date.now() >= state.endTimestamp) {
+        if (state.phase === "work" && !state.workPaused && state.endTimestamp && Date.now() >= state.endTimestamp) {
           handleWorkFinished();
         } else if (state.phase === "break" && !state.breakPaused && state.endTimestamp && Date.now() >= state.endTimestamp) {
           handleBreakFinished();
@@ -2942,7 +3107,11 @@
       function restoreFromSavedState() {
         applyTheme(state.theme);
         if (state.phase === "work") {
-          if (state.endTimestamp && Date.now() < state.endTimestamp) {
+          if (state.workPaused) {
+            enterWorkScreen();
+            handleAppVisibleDuringWork();
+            requestWakeLock();
+          } else if (state.endTimestamp && Date.now() < state.endTimestamp) {
             enterWorkScreen();
             requestWakeLock();
           } else {
@@ -3116,6 +3285,7 @@
         els.setLongMin.value = s.longBreakMinutes;
         els.setCycles.value = s.cyclesBeforeLongBreak;
         els.setCamEnabled.checked = !!s.cameraEnabled;
+        els.setFocusGuard.checked = s.focusGuardEnabled !== false;
         els.setSoundMode.value = s.soundMode;
         els.setNewPin.value = "";
         els.pinChangeMsg.textContent = "";
@@ -3145,6 +3315,9 @@
         ensureTodayStats();
         els.statCycles.textContent = String(state.dailyStats.completedCycles);
         els.statMinutes.textContent = `${state.dailyStats.focusMinutes} мин`;
+        const exits = state.dailyStats.exitCount || 0;
+        const sec = state.dailyStats.exitSeconds || 0;
+        els.statExits.textContent = exits > 0 ? `${exits} (${sec} сек)` : "0";
       }
 
       function clampInt(val, min, max, fallback) {
@@ -3166,10 +3339,13 @@
         clearTimerLoop();
         stopCamera();
         releaseWakeLock();
+        hideWorkGuardBanner();
         state.phase = "prep";
         state.task = "";
         state.endTimestamp = null;
         state.totalDurationMs = 0;
+        state.workPaused = false;
+        state.workHiddenAtMs = null;
         state.breakPaused = false;
         state.pausedRemainingMs = 0;
         state.isLongBreak = false;
@@ -3177,6 +3353,21 @@
         closeSettingsModal();
         showScreen("prep");
         renderPrepScreen();
+      }
+
+      let pendingConfirmAction = null;
+
+      function openConfirmModal(title, message, okLabel, onConfirm) {
+        els.confirmModalTitle.textContent = title;
+        els.confirmModalText.textContent = message;
+        els.btnConfirmOk.textContent = okLabel || "Подтвердить";
+        pendingConfirmAction = onConfirm;
+        els.confirmModal.classList.add("open");
+      }
+
+      function closeConfirmModal() {
+        els.confirmModal.classList.remove("open");
+        pendingConfirmAction = null;
       }
 
       /* =========================
@@ -3209,6 +3400,7 @@
       });
 
       els.btnStartWork.addEventListener("click", startWorkSession);
+      els.btnCloseGuard.addEventListener("click", hideWorkGuardBanner);
 
       els.parkingInput.addEventListener("input", () => {
         els.parkingAddBtn.disabled = els.parkingInput.value.trim().length === 0;
@@ -3284,6 +3476,31 @@
         state.settings.leaveDelaySec = val;
         els.setLeaveDelay.querySelectorAll("[data-delay]").forEach((b) => b.classList.toggle("active", b === btn));
         saveState();
+      });
+
+      els.setFocusGuard.addEventListener("change", () => {
+        state.settings.focusGuardEnabled = els.setFocusGuard.checked;
+        saveState();
+      });
+
+      els.btnOpenPinning.addEventListener("click", () => {
+        els.pinningModal.classList.add("open");
+      });
+      els.btnClosePinning.addEventListener("click", () => els.pinningModal.classList.remove("open"));
+      els.btnOkPinning.addEventListener("click", () => els.pinningModal.classList.remove("open"));
+      els.pinningModal.addEventListener("click", (e) => {
+        if (e.target === els.pinningModal) els.pinningModal.classList.remove("open");
+      });
+
+      els.btnCloseConfirm.addEventListener("click", closeConfirmModal);
+      els.btnConfirmCancel.addEventListener("click", closeConfirmModal);
+      els.confirmModal.addEventListener("click", (e) => {
+        if (e.target === els.confirmModal) closeConfirmModal();
+      });
+      els.btnConfirmOk.addEventListener("click", () => {
+        const fn = pendingConfirmAction;
+        closeConfirmModal();
+        if (typeof fn === "function") fn();
       });
 
       els.setSoundMode.addEventListener("change", () => {
@@ -3364,16 +3581,36 @@
       });
 
       els.btnResetStats.addEventListener("click", () => {
-        state.dailyStats = {
-          date: getTodayKey(),
-          completedCycles: 0,
-          focusMinutes: 0
-        };
-        saveState();
-        renderStatsInSettings();
+        openConfirmModal(
+          "Сбросить статистику?",
+          "Внимание: статистика за сегодня (завершённые уроки, минуты фокуса и выходы) и красные помидорки на главном экране будут обнулены.",
+          "Да, сбросить",
+          () => {
+            state.dailyStats = {
+              date: getTodayKey(),
+              completedCycles: 0,
+              focusMinutes: 0,
+              exitCount: 0,
+              exitSeconds: 0
+            };
+            state.cycleIndex = 0;
+            saveState();
+            renderStatsInSettings();
+            if (state.phase === "prep") {
+              renderPrepScreen();
+            }
+          }
+        );
       });
 
-      els.btnForceReset.addEventListener("click", forceResetCurrentTimer);
+      els.btnForceReset.addEventListener("click", () => {
+        openConfirmModal(
+          "Остановить текущий таймер?",
+          "Внимание: текущий урок или перерыв будет принудительно остановлен, а незавершённое время не попадёт в статистику.",
+          "Да, остановить",
+          forceResetCurrentTimer
+        );
+      });
 
       // Boot
       updateFullscreenAndInstallUI();

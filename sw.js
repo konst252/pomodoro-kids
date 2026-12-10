@@ -1,4 +1,4 @@
-const CACHE_NAME = "pomodoro-kids-v4";
+const CACHE_NAME = "pomodoro-kids-v5";
 const ASSETS = [
   "./",
   "./index.html",
